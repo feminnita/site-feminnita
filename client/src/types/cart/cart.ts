@@ -2,8 +2,11 @@ export type CartItem = {
     id: string;
     name: string;
     images: string[];
+    // Preço de ATACADO de 1 peça (o carrinho guarda sempre o atacado).
     price: number;
     pixPrice: number;
+    // Preço de VAREJO de 1 peça. Carrinho antigo não tem: vale o atacado.
+    retailPrice?: number;
     quantity: number;
     selectedColor: string;
     selectedSize: string;
@@ -26,6 +29,9 @@ export type CartValue = {
     selectedItems: CartItem[];
     selectedCount: number;
     selectedSubtotal: number;
+    // Soma pelo preço de ATACADO — é ela que decide varejo x atacado.
+    wholesaleSubtotal: number;
+    selectedWholesaleSubtotal: number;
     removeSelected: () => void;
     deselectVariants: (variants: { productId: string; size: string; color: string | null }[]) => void;
 }
@@ -43,5 +49,6 @@ export type ServerCartLine = ServerCartItem & {
     productName?: string;
     productImage?: string | null;
     unitPrice?: number;
+    retailUnitPrice?: number;
     unavailable?: boolean;
 }

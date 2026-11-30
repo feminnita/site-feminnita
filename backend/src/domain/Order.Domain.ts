@@ -45,6 +45,71 @@ export function resolveUnitPriceCents(product: {
     return baseCents;
 }
 
+// ---------------------------------------------------------------------------
+// Varejo x atacado (regra aprovada pela Chris em 30/11/2026)
+//
+// Preco de ATACADO = o preco efetivo de sempre (resolveUnitPriceCents: promocao
+// e promocao programada do painel continuam valendo, porque as duas mexem no
+// sale_price). Preco de VAREJO = products.retail_price.
+//
+// Quem decide o modo e a soma do carrinho pelo preco de ATACADO. Decidir pelo
+// subtotal cobrado seria circular (o subtotal depende do modo). Soma de atacado
+// >= pedido minimo (R$ 199) => todas as pecas no atacado; abaixo => todas no
+// varejo. Ex.: 6 x 32,99 = 197,94 => varejo; 7 x 32,99 = 230,93 => atacado.
+//
+// O front (client/src/utils/varejoAtacado.ts) faz a MESMA conta; o teste
+// test/precoVarejoAtacado.test.ts confere que os dois lados concordam.
+// ---------------------------------------------------------------------------
+
+export type PriceMode = 'varejo' | 'atacado';
+
+/**
+ * Preco de varejo de UMA peca, em centavos.
+ *
+ * Sem retail_price (ou com valor invalido) usa o preco de atacado: produto ainda
+ * nao importado da planilha nao quebra e nao fica mais barato nem mais caro.
+ * Varejo nunca sai abaixo do atacado: se a planilha trouxer um varejo menor que
+ * o atacado de hoje (erro de digitacao, promocao forte no atacado), vale o
+ * atacado — a cliente que compra pouco nao pode pagar menos que a revendedora.
+ */
+export function resolveRetailUnitPriceCents(product: {
+    basePrice: string;
+    salePrice: string | null;
+    saleStart?: Date | string | null;
+    saleEnd?: Date | string | null;
+    retailPrice?: string | number | null;
+}): number {
+    const atacadoCents = resolveUnitPriceCents(product);
+    const varejoCents = product.retailPrice == null ? NaN : toCents(product.retailPrice);
+    if (!Number.isFinite(varejoCents) || varejoCents <= 0) return atacadoCents;
+    return Math.max(varejoCents, atacadoCents);
+}
+
+export function resolvePriceMode(wholesaleSubtotalCents: number, minOrderCents: number): PriceMode {
+    return wholesaleSubtotalCents >= minOrderCents ? 'atacado' : 'varejo';
+}
+
+/**
+ * Preco de cada linha do carrinho segundo o modo. Devolve as linhas na mesma
+ * ordem, com `unitPriceCents` ja no modo escolhido.
+ */
+export function priceCartLines<T extends { wholesaleUnitCents: number; retailUnitCents: number; quantity: number }>(
+    lines: T[],
+    minOrderCents: number,
+): { mode: PriceMode; wholesaleSubtotalCents: number; missingCents: number; lines: (T & { unitPriceCents: number })[] } {
+    const wholesaleSubtotalCents = lines.reduce((sum, l) => sum + l.wholesaleUnitCents * l.quantity, 0);
+    const mode = resolvePriceMode(wholesaleSubtotalCents, minOrderCents);
+    return {
+        mode,
+        wholesaleSubtotalCents,
+        missingCents: Math.max(0, minOrderCents - wholesaleSubtotalCents),
+        lines: lines.map((l) => ({
+            ...l,
+            unitPriceCents: mode === 'atacado' ? l.wholesaleUnitCents : l.retailUnitCents,
+        })),
+    };
+}
+
 export function calculateSubtotalCents(items: { unitPriceCents: number; quantity: number }[]): number {
     return items.reduce((sum, item) => sum + item.unitPriceCents * item.quantity, 0);
 }

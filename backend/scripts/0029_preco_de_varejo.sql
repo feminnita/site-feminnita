@@ -1,0 +1,23 @@
+-- Preco de VAREJO do produto (varejo x atacado, 30/11/2026, Chris).
+--
+-- ADITIVA e idempotente: so cria uma coluna numerica que aceita nulo. Nao tem
+-- default, nao mexe em linha existente, nao tem indice.
+--
+--   retail_price  preco de uma peca no varejo. NULL = produto sem varejo
+--                 cadastrado: a loja cobra o preco de atacado tambem no varejo.
+--
+-- A coluna fica FORA do schema drizzle da loja de proposito (ver
+-- Product.Repository.ts, findRetailPrices). Consequencia: um `drizzle-kit push`
+-- vai propor apagar esta coluna — nao aceite (o mesmo ja vale para
+-- cancel_reason, cnpj, reference, colunas do Bling etc.).
+--
+-- Ordem para publicar:
+--   1. rodar ESTA migracao no banco de producao (Neon):
+--        psql "$DATABASE_URL" -f backend/scripts/0029_preco_de_varejo.sql
+--   2. publicar o backend e a loja
+--   3. importar os precos: node backend/scripts/importa_preco_varejo.mjs <planilha.csv>
+--      (ensaio) e depois com --aplicar
+-- O codigo funciona sem a coluna (todo mundo paga atacado, sem pedido minimo),
+-- mas loga um erro por consulta ate a migracao rodar.
+
+ALTER TABLE "products" ADD COLUMN IF NOT EXISTS "retail_price" numeric(10, 2);

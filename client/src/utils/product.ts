@@ -1,6 +1,7 @@
 import type { CartItem } from "../types/cart/cart";
 import type { CartItemInput, StoreProduct } from "../types/product/products";
 import { effectivePrice, pixFromPrice } from "./pricing";
+import { retailPriceOf } from "./varejoAtacado";
 
 export function toEmbedUrl(url: string): string {
   if (!url) return "";
@@ -99,6 +100,7 @@ export function buildCartItem(input: CartItemInput): CartItem {
     ...input.product,
     price,
     pixPrice: pixFromPrice(price),
+    retailPrice: retailPriceOf(price, input.product.retailPrice),
     selectedSize: input.selectedSize,
     selectedColor: input.selectedColor,
     quantity: input.quantity,

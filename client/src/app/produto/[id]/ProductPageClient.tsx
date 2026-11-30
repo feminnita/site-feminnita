@@ -23,7 +23,7 @@ import { StickyMobileCta } from "../../../components/product/StickMobileCta";
 import { useProductPage } from "../../../hooks/product/useProductPage";
 import type { StoreProduct } from "../../../types/product/products";
 import { toEmbedUrl } from "../../../utils/product";
-import { effectivePrice } from "../../../utils/pricing";
+import { productPrices } from "../../../utils/varejoAtacado";
 
 export default function ProductPageClient({
     id,
@@ -104,13 +104,9 @@ export default function ProductPageClient({
                     productName={product.name}
                     // Preco COM a promocao, o mesmo do bloco de preco. Antes ia o
                     // preco cheio: a barra fixa do celular mostrava R$ 79,99 numa
-                    // blusa anunciada a R$ 19,99.
-                    price={effectivePrice(
-                        product.price,
-                        product.salePrice,
-                        product.saleStart,
-                        product.saleEnd,
-                    )}
+                    // blusa anunciada a R$ 19,99. Desde 30/11 e o de VAREJO, o
+                    // mesmo em destaque no bloco de preco.
+                    price={productPrices(product).varejo}
                     onAddToCart={handleAddToCart}
                     disabled={!selectedSize}
                 />
@@ -164,6 +160,7 @@ export default function ProductPageClient({
                             salePrice={product.salePrice}
                             saleStart={product.saleStart}
                             saleEnd={product.saleEnd}
+                            retailPrice={product.retailPrice}
                             promo={product.promo}
                             installments={product.installments}
                             installmentPrice={product.installmentPrice}

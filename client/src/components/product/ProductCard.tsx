@@ -9,6 +9,8 @@ import { PromoTag } from "./PriceBlock";
 import { ReposicaoTag } from "./ReposicaoTag";
 import { effectivePrice, hasActiveSale, pixFromPrice } from "@/src/utils/pricing";
 import { normalizeColorKey } from "@/src/utils/product";
+import { productPrices } from "@/src/utils/varejoAtacado";
+import { MIN_ORDER, formatBRL } from "@/src/lib/minOrder";
 import { sortSizes } from "@/src/utils/sizes";
 import type { StoreProduct } from "@/src/types/product/products";
 
@@ -70,6 +72,7 @@ export function ProductCard({
 
     const effective = effectivePrice(product.price, product.salePrice, product.saleStart, product.saleEnd);
     const onSale = hasActiveSale(product.price, product.salePrice, product.saleStart, product.saleEnd);
+    const precos = productPrices(product);
 
     const base = `/produto/${product.slug ?? product.id}`;
     const href = corDoLink ? `${base}?cor=${encodeURIComponent(corDoLink)}` : base;
@@ -267,18 +270,23 @@ export function ProductCard({
                         <ReposicaoTag compacta />
                     </div>
                 )}
+                {/* Varejo x atacado (30/11/2026): varejo em destaque, atacado embaixo. */}
                 <div className="flex flex-wrap items-baseline gap-x-2 pt-0.5">
                     <p className="text-base font-semibold text-gray-900">
-                        R$ {effective.toFixed(2).replace(".", ",")}
+                        R$ {precos.varejo.toFixed(2).replace(".", ",")}
                     </p>
-                    {onSale && (
+                    {(onSale || precos.temVarejo) && product.price > precos.varejo && (
                         <p className="text-sm text-gray-400 line-through">
                             R$ {product.price.toFixed(2).replace(".", ",")}
                         </p>
                     )}
                 </div>
                 <p className="text-xs text-gray-500">
-                    R$ {pixFromPrice(effective).toFixed(2).replace(".", ",")} no PIX
+                    R$ {pixFromPrice(precos.varejo).toFixed(2).replace(".", ",")} no PIX
+                </p>
+                <p className="text-xs text-gray-600">
+                    Atacado: <strong className="text-gray-900">{formatBRL(precos.atacado)}</strong>{" "}
+                    (compras a partir de {formatBRL(MIN_ORDER)})
                 </p>
 
                 {/* CTA persistente (mobile-first): grande, sempre visível ao toque. */}

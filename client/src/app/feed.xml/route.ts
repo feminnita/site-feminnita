@@ -1,5 +1,6 @@
 import { fetchProducts } from "../../services/productsService";
 import type { StoreProduct } from "../../types/product/products";
+import { productPrices } from "../../utils/varejoAtacado";
 
 /**
  * Feed de produtos para o Google Merchant Center e para o catalogo da Meta
@@ -57,10 +58,15 @@ function item(p: StoreProduct): string {
     const url = `${SITE}/produto/${p.slug || p.id}`;
     const capa = p.images?.[0];
 
-    // Promocao so entra como sale_price se for REALMENTE menor que o cheio —
-    // senao o Google reprova o item por "preco de promocao invalido".
-    const temPromo =
-        typeof p.salePrice === "number" && p.salePrice > 0 && p.salePrice < p.price;
+    // Varejo x atacado (30/11/2026): o Shopping anuncia o preco de VAREJO — e o
+    // que paga quem compra 1 peca e o que fica em destaque na pagina (o
+    // JSON-LD declara o mesmo). Sem varejo cadastrado, e o preco de sempre.
+    // Ele so entra como sale_price se for REALMENTE menor que o cheio —
+    // senao o Google reprova o item por "preco de promocao invalido"; quando
+    // nao e menor, ele mesmo vira o g:price.
+    const varejo = productPrices(p).varejo;
+    const temPromo = varejo > 0 && varejo < p.price;
+    const precoCheio = temPromo ? p.price : varejo;
 
     const linhas: string[] = [
         `<g:id>${esc(p.code || p.id)}</g:id>`,
@@ -73,7 +79,7 @@ function item(p: StoreProduct): string {
         // Sem codigo de barras global: dizer isso explicitamente evita o aviso de
         // "identificador faltando" em todo o catalogo.
         `<g:identifier_exists>no</g:identifier_exists>`,
-        `<g:price>${preco(p.price)}</g:price>`,
+        `<g:price>${preco(precoCheio)}</g:price>`,
         `<g:availability>${p.stock > 0 ? "in_stock" : "out_of_stock"}</g:availability>`,
     ];
 
@@ -82,7 +88,7 @@ function item(p: StoreProduct): string {
     for (const extra of (p.images || []).slice(1, 11)) {
         linhas.push(`<g:additional_image_link>${esc(extra)}</g:additional_image_link>`);
     }
-    if (temPromo) linhas.push(`<g:sale_price>${preco(p.salePrice as number)}</g:sale_price>`);
+    if (temPromo) linhas.push(`<g:sale_price>${preco(varejo)}</g:sale_price>`);
     if (p.category) linhas.push(`<g:product_type>${esc(p.category)}</g:product_type>`);
 
     return `    <item>\n      ${linhas.join("\n      ")}\n    </item>`;

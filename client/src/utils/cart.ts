@@ -1,4 +1,5 @@
 import type { CartItem } from "../types/cart/cart";
+import { chargedSubtotal } from "./varejoAtacado";
 
 function sameVariant(a: CartItem, b: CartItem): boolean {
     return (
@@ -68,11 +69,9 @@ export function selectedCount(items: CartItem[]): number {
     return selectedItems(items).reduce((sum, item) => sum + item.quantity, 0);
 }
 
+// Subtotal COBRADO (varejo ou atacado conforme o total das peças marcadas).
 export function selectedSubTotal(items: CartItem[]): number {
-    return selectedItems(items).reduce(
-        (sum, item) => sum + item.price * item.quantity,
-        0,
-    );
+    return chargedSubtotal(selectedItems(items));
 }
 
 export function removeSelected(items: CartItem[]): CartItem[] {
@@ -83,8 +82,9 @@ export function cartCount(items: CartItem[]): number {
     return items.reduce((sum, item) => sum + item.quantity, 0);
 }
 
+// Subtotal COBRADO (varejo ou atacado conforme o total do carrinho).
 export function cartSubTotal(items: CartItem[]): number {
-    return items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    return chargedSubtotal(items);
 }
 
 export function mergeCarts(base: CartItem[], incoming: CartItem[]): CartItem[] {

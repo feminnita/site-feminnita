@@ -1,5 +1,7 @@
-// Pedido mínimo do atacado. Hoje é uma constante fixa; idealmente vira um
-// setting editável no painel (settings_service) para a cliente trocar sem deploy.
+// A partir de quanto (somando pelo preço de atacado) o carrinho sai no ATACADO;
+// abaixo sai no varejo (30/11/2026 — deixou de ser pedido mínimo). Tem de ser o
+// mesmo site_settings.min_order que o servidor lê (padrão 199). Hoje é uma
+// constante fixa; idealmente vira um setting lido da API.
 export const MIN_ORDER = 199;
 
 const BRL = new Intl.NumberFormat("pt-BR", {

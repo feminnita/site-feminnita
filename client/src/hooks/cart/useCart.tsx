@@ -16,6 +16,7 @@ import {
     setQuantityAt,
     toggleSelectedAt,
 } from "../../utils/cart";
+import { wholesaleSubtotal } from "../../utils/varejoAtacado";
 import * as cartService from "../../services/cartService";
 import { useAuth } from "../../hooks/count/useAuth";
 import type { CartItem, CartValue } from "../../types/cart/cart";
@@ -31,8 +32,18 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         if (authLoading) return;
 
         if (!customer) {
-            setItems(cartService.readCart());
+            const local = cartService.readCart();
+            setItems(local);
             setReady(true);
+
+            // Preço guardado no navegador pode estar velho (e carrinho antigo nem
+            // tem o de varejo). Atualiza sobre o carrinho de AGORA, para não
+            // desfazer uma peça adicionada enquanto a resposta não chegava.
+            cartService.fetchCurrentPrices(local.map((i) => i.id)).then((precos) => {
+                if (!precos) return;
+                const atualizado = cartService.applyPrices(cartService.readCart(), precos);
+                if (atualizado) cartService.writeCart(atualizado);
+            });
 
             const onCartUpdate = () => setItems(cartService.readCart());
             window.addEventListener("cartUpdated", onCartUpdate);
@@ -105,6 +116,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         selectedItems: selectedItems(items),
         selectedCount: selectedCount(items),
         selectedSubtotal: selectedSubTotal(items),
+        wholesaleSubtotal: wholesaleSubtotal(items),
+        selectedWholesaleSubtotal: wholesaleSubtotal(selectedItems(items)),
         removeSelected: () => persist(removeSelected(items)),
         deselectVariants: (variants) => persist(deselectVariants(items, variants)),
     };
