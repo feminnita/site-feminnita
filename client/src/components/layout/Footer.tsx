@@ -24,8 +24,8 @@ export function Footer() {
               />
             </h3>
             <p className="text-sm text-gray-600">
-              Pijamas e moda íntima feminina — atacado direto da fábrica,
-              pedido mínimo R$ 199.
+              Pijamas e moda íntima feminina, direto da fábrica. Compre a
+              partir de 1 peça. Acima de R$ 199, preço de atacado.
             </p>
           </div>
 

@@ -38,8 +38,8 @@ const links = [
 
 const faq = [
   {
-    q: "Qual é o pedido mínimo?",
-    a: "O pedido mínimo é de R$ 199, por se tratar de venda no atacado para revenda.",
+    q: "Tem pedido mínimo?",
+    a: "Não: você compra a partir de 1 peça. Abaixo de R$ 199 vale o preço de varejo e o frete é pago; de R$ 199 para cima, somando as peças pelo preço de atacado, todas as peças do pedido saem no preço de atacado.",
   },
   {
     q: "Quais formas de pagamento vocês aceitam?",

@@ -96,7 +96,7 @@ export function organizationSchema(base: string) {
         url: base,
         logo: `${base}/favicon-512.png`,
         description:
-            "Pijamas e moda íntima feminina no atacado, direto da fábrica. Pedido mínimo R$ 199.",
+            "Pijamas e moda íntima feminina, direto da fábrica. Compre a partir de 1 peça. Acima de R$ 199, preço de atacado.",
         contactPoint: {
             "@type": "ContactPoint",
             telephone: "+5522992810707",

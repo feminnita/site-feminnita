@@ -34,7 +34,7 @@ export const metadata: Metadata = {
   },
   // 05/12: "antiga Feminnita" para quem procura a marca antiga no Google reconhecer o site.
   description:
-    "Armmís (antiga Feminnita): pijamas e moda íntima feminina no atacado, direto da fábrica. Pedido mínimo R$ 199. Para revendedoras e lojistas, com entrega para todo o Brasil.",
+    "Armmís (antiga Feminnita): pijamas e moda íntima feminina no atacado, direto da fábrica. Compre a partir de 1 peça; acima de R$ 199, preço de atacado. Para revendedoras e lojistas, com entrega para todo o Brasil.",
   keywords: [
     "feminnita",
     "feminnita atacado",
@@ -53,7 +53,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Armmís | Pijamas e Moda Íntima no Atacado",
     description:
-      "Pijamas e moda íntima feminina, atacado direto da fábrica. Pedido mínimo R$ 199.",
+      "Pijamas e moda íntima feminina, direto da fábrica. Compre a partir de 1 peça. Acima de R$ 199, preço de atacado.",
     type: "website",
     locale: "pt_BR",
     siteName: "Armmís",
@@ -74,7 +74,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Armmís | Pijamas e Moda Íntima no Atacado",
     description:
-      "Pijamas e moda íntima feminina, atacado direto da fábrica. Pedido mínimo R$ 199.",
+      "Pijamas e moda íntima feminina, direto da fábrica. Compre a partir de 1 peça. Acima de R$ 199, preço de atacado.",
     images: ["/og-armmis.png"],
   },
   robots: { index: true, follow: true },

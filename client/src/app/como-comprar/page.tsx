@@ -5,7 +5,7 @@ import { TEXTO_PARCELAMENTO } from "@/src/lib/parcelamento";
 export const metadata: Metadata = {
   title: "Como Comprar",
   description:
-    "Passo a passo para revendedoras comprarem no atacado da Armmís — pedido mínimo R$ 199.",
+    "Passo a passo para comprar na Armmís — a partir de 1 peça; acima de R$ 199, preço de atacado.",
 };
 
 export default function ComoComprarPage() {
@@ -35,8 +35,11 @@ export default function ComoComprarPage() {
             <ol className="list-decimal space-y-4 pl-5">
               <li>
                 <strong>Monte o seu pedido.</strong> Navegue pelas categorias,
-                escolha os modelos, tamanhos e cores e adicione ao carrinho até
-                atingir o pedido mínimo de <strong>R$ 199</strong>.
+                escolha os modelos, tamanhos e cores e adicione ao carrinho. Dá
+                para comprar a partir de 1 peça: abaixo de <strong>R$ 199</strong>{" "}
+                vale o preço de varejo e o frete é pago; de R$ 199 para cima,
+                somando as peças pelo preço de atacado, todas as peças saem no
+                preço de atacado.
               </li>
               <li>
                 <strong>Revise o carrinho.</strong> Confira as peças, as
