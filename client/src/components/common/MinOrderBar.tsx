@@ -53,7 +53,11 @@ export function MinOrderStatus({
                 </p>
             ) : (
                 <p className="text-sm leading-snug text-gray-700">
-                    <span className="font-medium">Preço de varejo</span>
+                    {/* No celular a barra do rodapé é estreita: "Varejo" basta. */}
+                    <span className="font-medium">
+                        <span className="hidden sm:inline">Preço de varejo</span>
+                        <span className="sm:hidden">Varejo</span>
+                    </span>
                     <span className="text-gray-600">
                         {" "}· faltam{" "}
                         <span className="font-semibold text-[#000000]">

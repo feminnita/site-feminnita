@@ -13,3 +13,6 @@ const BRL = new Intl.NumberFormat("pt-BR", {
 export function formatBRL(value: number): string {
     return BRL.format(Number.isFinite(value) ? value : 0);
 }
+
+// "R$ 199" (sem os centavos zerados) — o texto curto que vai no card e no produto.
+export const MIN_ORDER_LABEL = formatBRL(MIN_ORDER).replace(/,00$/, "");

@@ -1,6 +1,6 @@
 import { effectivePrice, hasActiveSale, pixFromPrice } from "../../utils/pricing";
 import type { PriceBlockProps } from "../../types/product/products";
-import { MIN_ORDER, formatBRL } from "../../lib/minOrder";
+import { MIN_ORDER_LABEL, formatBRL } from "../../lib/minOrder";
 import { productPrices } from "../../utils/varejoAtacado";
 import { ContagemRegressiva } from "./ContagemRegressiva";
 import { EtiquetaPromo } from "./EtiquetaPromo";
@@ -78,7 +78,7 @@ export function PriceBlock({
             <p className="mt-2 text-sm text-gray-600">
                 Atacado:{" "}
                 <strong className="text-[#000000]">{formatBRL(atacado)}</strong>{" "}
-                (compras a partir de {formatBRL(MIN_ORDER)})
+                (compras a partir de {MIN_ORDER_LABEL})
             </p>
         </div>
     );

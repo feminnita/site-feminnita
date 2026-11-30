@@ -10,7 +10,7 @@ import { ReposicaoTag } from "./ReposicaoTag";
 import { effectivePrice, hasActiveSale, pixFromPrice } from "@/src/utils/pricing";
 import { normalizeColorKey } from "@/src/utils/product";
 import { productPrices } from "@/src/utils/varejoAtacado";
-import { MIN_ORDER, formatBRL } from "@/src/lib/minOrder";
+import { MIN_ORDER_LABEL, formatBRL } from "@/src/lib/minOrder";
 import { sortSizes } from "@/src/utils/sizes";
 import type { StoreProduct } from "@/src/types/product/products";
 
@@ -286,7 +286,7 @@ export function ProductCard({
                 </p>
                 <p className="text-xs text-gray-600">
                     Atacado: <strong className="text-gray-900">{formatBRL(precos.atacado)}</strong>{" "}
-                    (compras a partir de {formatBRL(MIN_ORDER)})
+                    (compras a partir de {MIN_ORDER_LABEL})
                 </p>
 
                 {/* CTA persistente (mobile-first): grande, sempre visível ao toque. */}
