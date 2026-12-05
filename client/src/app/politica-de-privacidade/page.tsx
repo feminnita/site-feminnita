@@ -90,7 +90,7 @@ export default function PoliticaDePrivacidadePage() {
                 <strong>Anúncios.</strong> Com base no nosso legítimo interesse,
                 podemos usar seu e-mail e telefone, de forma criptografada, em
                 plataformas de anúncio como a Meta (Facebook e Instagram). Fazemos
-                isso para mostrar novidades da Armmís a quem já é cliente, para
+                isso para mostrar novidades da Armmís a clientes e pessoas cadastradas no site, para
                 evitar anúncios repetidos e para encontrar pessoas com perfil
                 parecido. As plataformas não recebem seus dados de pagamento nem o
                 seu CPF. Você pode pedir a qualquer momento que seus dados não
