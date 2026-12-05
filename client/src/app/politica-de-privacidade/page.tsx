@@ -69,8 +69,8 @@ export default function PoliticaDePrivacidadePage() {
                 3. Compartilhamento de dados
               </h3>
               <p>
-                Compartilhamos dados apenas na medida necessária para concluir a
-                compra:
+                Para concluir a compra, compartilhamos dados apenas na medida
+                necessária:
               </p>
               <ul className="mt-2 list-disc space-y-1 pl-5">
                 <li>
@@ -85,6 +85,16 @@ export default function PoliticaDePrivacidadePage() {
               <p className="mt-2">
                 Não vendemos nem cedemos dados pessoais para fins de marketing de
                 terceiros.
+              </p>
+              <p className="mt-2">
+                <strong>Anúncios.</strong> Com base no nosso legítimo interesse,
+                podemos usar seu e-mail e telefone, de forma criptografada, em
+                plataformas de anúncio como a Meta (Facebook e Instagram). Fazemos
+                isso para mostrar novidades da Armmís a quem já é cliente, para
+                evitar anúncios repetidos e para encontrar pessoas com perfil
+                parecido. As plataformas não recebem seus dados de pagamento nem o
+                seu CPF. Você pode pedir a qualquer momento que seus dados não
+                sejam usados para isso, pelo e-mail ou WhatsApp de atendimento.
               </p>
             </div>
 
