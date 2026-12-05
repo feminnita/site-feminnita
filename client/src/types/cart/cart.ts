@@ -16,6 +16,7 @@ export type CartValue = {
     count: number;
     subtotal: number;
     add: (item: CartItem) => void;
+    addMany: (items: CartItem[]) => void;
     remove: (index: number) => void;
     setQuantity: (index: number, quantity: number) => void;
     clear: () => void;

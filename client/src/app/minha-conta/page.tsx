@@ -6,12 +6,15 @@ import { ProfileForm } from "../../components/account/ProfileForm";
 import { AddressManager } from "../../components/account/AddressManager";
 import { OrderDetailModal } from "../../components/account/OrderDetailModal";
 import { OrderStatusBadge } from "../../components/account/OrderStatusBadge";
+import { useRepetirPedido } from "../../hooks/count/useRepetirPedido";
+import { podeRepetir } from "../../utils/repeatOrder";
 import type { AccountTab } from "../../types/account/account";
 import {
     type LucideIcon,
     LogOut,
     MapPin,
     Package,
+    RotateCcw,
     User,
 } from "lucide-react";
 import Link from "next/link";
@@ -22,6 +25,7 @@ function MinhaContaContent() {
     const searchParams = useSearchParams();
     const [openOrderId, setOpenOrderId] = useState<string | null>(null);
     const cadastroOK = searchParams.get("cadastro") === "ok";
+    const { repetir, repetindo } = useRepetirPedido();
 
     const {
         email,
@@ -169,6 +173,22 @@ function MinhaContaContent() {
                                                         +{order.items.length - 2} mais
                                                     </p>
                                                 )}
+                                            </div>
+                                        )}
+                                        {podeRepetir(order.status, order.paymentStatus) && (
+                                            <div className="mt-3 flex justify-end border-t pt-3">
+                                                <button
+                                                    type="button"
+                                                    disabled={repetindo !== null}
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        repetir(order.id);
+                                                    }}
+                                                    className="flex items-center gap-1.5 rounded-lg border border-[#000000] px-3 py-1.5 text-xs font-medium text-[#000000] hover:bg-neutral-100 disabled:opacity-50"
+                                                >
+                                                    <RotateCcw size={13} />
+                                                    {repetindo === order.id ? "Montando o carrinho..." : "Repetir pedido"}
+                                                </button>
                                             </div>
                                         )}
                                     </div>
