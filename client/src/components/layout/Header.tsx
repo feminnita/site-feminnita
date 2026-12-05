@@ -90,6 +90,11 @@ export function Header() {
         naFinalizacao ? "relative" : `sticky top-0 ${cartCount > 0 ? "md:top-12" : ""}`
       }`}
     >
+      {/* 05/12 Chris: cliente antiga chega perguntando "o site voltou? ainda são vocês?" —
+          aviso da troca de marca em todas as páginas. */}
+      <div className="bg-black px-3 py-1.5 text-center text-xs font-medium text-white sm:text-sm">
+        A Feminnita agora é Armmís — mesmo atendimento, de cara nova 💕
+      </div>
       <div className="bg-gray-100 py-2 text-center text-sm">
         {MAX_PARCELAS}X SEM JUROS nos cartões de crédito
       </div>
