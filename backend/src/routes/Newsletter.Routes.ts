@@ -6,3 +6,4 @@ export const storeNewsletterRoutes = Router();
 
 storeNewsletterRoutes.post('/', NewsletterController.subscribe);
 storeNewsletterRoutes.post('/sair', NewsletterController.unsubscribe);
+storeNewsletterRoutes.post('/descadastro', NewsletterController.descadastrarPorToken);

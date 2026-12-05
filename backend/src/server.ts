@@ -5,6 +5,7 @@ import cookieParser from 'cookie-parser';
 import { routes } from './routes/routes';
 import { startExpireOrderJob } from './jobs/expireOrder.Job';
 import { startAbandonedCartJob } from './jobs/abandonedCart.Job';
+import { startEmailMarketingJob } from './jobs/emailMarketing.Job';
 import { errorHandler } from './middleware/errorHandler';
 import { relatarConfiguracao } from './integrations/conversions/Conversions.Service';
 
@@ -71,4 +72,6 @@ app.listen(PORT, () => {
     // todo PIX abandonado prende estoque pra sempre (reserved_qty nunca volta).
     startExpireOrderJob();
     startAbandonedCartJob();
+    // Reposicao e novidades da semana: desligado ate a dona ligar (site_settings).
+    startEmailMarketingJob();
 });
