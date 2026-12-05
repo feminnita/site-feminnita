@@ -3,6 +3,8 @@
 import { MAX_PARCELAS } from "../../lib/parcelamento";
 
 import { fetchMyOrder } from "../../services/ordersService";
+import { useRepetirPedido } from "../../hooks/count/useRepetirPedido";
+import { podeRepetir } from "../../utils/repeatOrder";
 import type { AccountOrderDetail } from "../../types/account/account";
 import {
     changePaymentMethod,
@@ -31,6 +33,7 @@ import {
     Loader2,
     MapPin,
     Package,
+    RotateCcw,
     Truck,
     X,
 } from "lucide-react";
@@ -75,6 +78,7 @@ export function OrderDetailModal({
 }) {
     const [order, setOrder] = useState<AccountOrderDetail | null>(null);
     const [loading, setLoading] = useState(true);
+    const { repetir, repetindo } = useRepetirPedido();
 
     useEffect(() => {
         let cancelled = false;
@@ -313,6 +317,21 @@ export function OrderDetailModal({
                                         </div>
                                     ))}
                                 </div>
+                                {podeRepetir(order.status, order.paymentStatus) && (
+                                    <button
+                                        type="button"
+                                        disabled={repetindo !== null}
+                                        onClick={() => repetir(order.id)}
+                                        className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-[#000000] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#262626] disabled:opacity-50"
+                                    >
+                                        {repetindo ? (
+                                            <Loader2 size={15} className="animate-spin" />
+                                        ) : (
+                                            <RotateCcw size={15} />
+                                        )}
+                                        {repetindo ? "Montando o carrinho..." : "Repetir pedido"}
+                                    </button>
+                                )}
                             </div>
 
                             {/* Entrega */}

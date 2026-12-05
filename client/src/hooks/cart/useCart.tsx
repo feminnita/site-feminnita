@@ -6,6 +6,7 @@ import {
     cartCount,
     cartSubTotal,
     deselectVariants,
+    mergeCarts,
     removeAt,
     removeSelected,
     selectedCount,
@@ -93,6 +94,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         count: cartCount(items),
         subtotal: cartSubTotal(items),
         add: (item) => persist(addItem(items, item)),
+        // Varios de uma vez (repetir pedido): chamar add() em sequencia perde
+        // itens, porque cada chamada parte do mesmo `items` da renderizacao.
+        addMany: (novos) => persist(mergeCarts(items, novos)),
         remove: (index) => persist(removeAt(items, index)),
         setQuantity: (index, quantity) => persist(setQuantityAt(items, index, quantity)),
         clear: () => persist([]),
