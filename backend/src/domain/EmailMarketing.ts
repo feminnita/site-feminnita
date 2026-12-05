@@ -1,6 +1,10 @@
 /**
- * E-mails de marketing para quem JA COMPROU: aviso de reposicao e novidades da
- * semana. O objetivo e a revendedora voltar porque gostou, sem pagar anuncio.
+ * E-mails de marketing para quem JA COMPROU: aviso de reposicao e aviso de
+ * lancamento. O objetivo e a revendedora voltar porque gostou, sem pagar anuncio.
+ *
+ * Nenhum dos dois depende de dia marcado (decisao da dona, 05/12/2026): saem
+ * sozinhos quando o sistema ve a novidade — a cor marcada "Chegou reposicao" no
+ * painel, ou o produto novo marcado como Lancamento.
  *
  * Regras que valem para os dois:
  *  - so recebe quem tem pedido PAGO (payment_status paid ou refunded);
@@ -26,18 +30,29 @@ export const CONTAS_TESTE = ['chris felicia', 'christiane piller jesus', 'ysador
 // produto renovou o prazo. Quem ja foi avisada nao recebe de novo.
 export const DIAS_PARA_NOVA_REPOSICAO = 3;
 
-// Lancamento "novo" para o e-mail da semana: produto marcado como Lancamento
-// (o mesmo marcador da pagina /lancamentos) criado nos ultimos 7 dias.
+// Lancamento "novo": produto marcado como Lancamento (o mesmo marcador da
+// pagina /lancamentos) criado nos ultimos 7 dias. Mais velho que isso nao e
+// novidade e nao vai no e-mail, nem para quem ainda nao recebeu.
 export const DIAS_DE_LANCAMENTO = 7;
+
+// Cadastro costuma vir em lote (varios produtos seguidos). O e-mail espera 2 h
+// sem produto novo para levar o lote inteiro num e-mail so, em vez de um por peca.
+export const HORAS_DE_CALMARIA = 2;
+
+// So manda entre 8h e 20h de Brasilia: e-mail de madrugada afunda na caixa.
+export const HORA_INICIO = 8;
+export const HORA_FIM = 20;
+
+// A mesma cliente nao recebe dois e-mails de lancamento em menos de 20 h: o que
+// entrar depois vai no proximo.
+export const HORAS_ENTRE_LANCAMENTOS = 20;
 
 export type Config = {
     reposicao: { ligado: boolean };
-    lancamentos: { ligado: boolean; diaSemana: number; hora: number };
+    lancamentos: { ligado: boolean };
     // true = so as contas de teste recebem, mesmo com o envio ligado.
     soContasTeste: boolean;
 };
-
-export const DIAS_DA_SEMANA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 
 // Le a configuracao gravada no painel/banco. Qualquer coisa fora do esperado
 // vira DESLIGADO: e-mail para cliente real so sai com a chave escrita certa.
@@ -45,16 +60,10 @@ export function lerConfig(valor: unknown): Config {
     const v = (valor && typeof valor === 'object' ? valor : {}) as Record<string, any>;
     const rep = (v.reposicao && typeof v.reposicao === 'object' ? v.reposicao : {}) as Record<string, unknown>;
     const lan = (v.lancamentos && typeof v.lancamentos === 'object' ? v.lancamentos : {}) as Record<string, unknown>;
-    const dia = Number(lan.dia_semana);
-    const hora = Number(lan.hora);
     return {
         reposicao: { ligado: rep.ligado === true },
-        lancamentos: {
-            ligado: lan.ligado === true,
-            // Padrao: segunda-feira, 9h de Brasilia (decisao da dona, 05/12/2026).
-            diaSemana: lan.dia_semana !== undefined && Number.isInteger(dia) && dia >= 0 && dia <= 6 ? dia : 1,
-            hora: lan.hora !== undefined && Number.isInteger(hora) && hora >= 0 && hora <= 23 ? hora : 9,
-        },
+        // dia_semana/hora da versao semanal, se ainda estiverem na chave, sao ignorados.
+        lancamentos: { ligado: lan.ligado === true },
         soContasTeste: v.so_contas_teste !== false,
     };
 }
@@ -98,16 +107,21 @@ export function agoraEmBrasilia(agora: Date): { diaSemana: number; hora: number;
     };
 }
 
-// E hora do e-mail da semana? Vale do horario marcado ate o fim daquele dia:
-// se o servidor reiniciou bem na hora, a rodada seguinte ainda pega. A
-// referencia (a data) e o que impede mandar duas vezes na mesma semana.
-export function semanalDevido(config: Config, agora: Date): { devido: boolean; referencia: string } {
-    const br = agoraEmBrasilia(agora);
-    return {
-        devido: br.diaSemana === config.lancamentos.diaSemana && br.hora >= config.lancamentos.hora,
-        referencia: `semana-${br.data}`,
-    };
+export function dentroDoHorario(agora: Date): boolean {
+    const { hora } = agoraEmBrasilia(agora);
+    return hora >= HORA_INICIO && hora < HORA_FIM;
 }
+
+// Ja pode mandar o aviso de lancamento? Dentro do horario e com o lote fechado:
+// o produto mais novo entrou ha pelo menos HORAS_DE_CALMARIA.
+export function lancamentoDevido(produtos: Lancamento[], agora: Date): boolean {
+    if (!produtos.length || !dentroDoHorario(agora)) return false;
+    const maisNovo = Math.max(...produtos.map((p) => new Date(p.criadoEm).getTime()));
+    return agora.getTime() - maisNovo >= HORAS_DE_CALMARIA * 3_600_000;
+}
+
+// Referencia gravada em emails_marketing: uma linha por produto avisado.
+export const referenciaLancamento = (productId: string) => `produto:${productId}`;
 
 export function continuaMesmaOnda(vistaEm: Date | null | undefined, agora: Date): boolean {
     if (!vistaEm) return false;
@@ -184,9 +198,39 @@ export function planejarReposicao(
     return [...porCliente.values()];
 }
 
-// ---------------------------------------------------------------- orquestracao
+// ---------------------------------------------------------------- lancamentos
 
-export type Lancamento = { productId: string; nome: string; slug: string; foto: string | null };
+export type Lancamento = {
+    productId: string;
+    nome: string;
+    slug: string;
+    foto: string | null;
+    criadoEm: Date | string;
+};
+export type EnvioLancamento = { cliente: Cliente; produtos: Lancamento[] };
+
+// Cada cliente recebe so os lancamentos que ainda nao recebeu, todos juntos num
+// e-mail; quem recebeu aviso de lancamento nas ultimas horas espera o proximo.
+export function planejarLancamentos(
+    produtos: Lancamento[],
+    clientes: Cliente[],
+    jaAvisados: { customerId: string; productId: string }[],
+    receberamHaPouco: string[],
+    soContasTeste: boolean,
+): EnvioLancamento[] {
+    const avisado = new Set(jaAvisados.map((a) => `${a.customerId}|${a.productId}`));
+    const recente = new Set(receberamHaPouco);
+    const envios: EnvioLancamento[] = [];
+    for (const cliente of clientes) {
+        if (soContasTeste && !ehContaTeste(cliente.nome)) continue;
+        if (recente.has(cliente.customerId)) continue;
+        const novos = produtos.filter((p) => !avisado.has(`${cliente.customerId}|${p.productId}`));
+        if (novos.length) envios.push({ cliente, produtos: novos });
+    }
+    return envios;
+}
+
+// ---------------------------------------------------------------- orquestracao
 
 export type DependenciasMarketing = {
     lerConfig: () => Promise<Config>;
@@ -200,10 +244,12 @@ export type DependenciasMarketing = {
     enviarReposicao: (envio: EnvioReposicao) => Promise<string | null>; // token se o Resend aceitou
     registrarReposicao: (envio: EnvioReposicao, token: string) => Promise<void>;
     // Lancamentos
-    lancamentosDaSemana: (dias: number) => Promise<Lancamento[]>;
-    clientesSemOEmailDaSemana: (referencia: string) => Promise<Cliente[]>;
+    lancamentosRecentes: (dias: number) => Promise<Lancamento[]>;
+    clientesCompradoras: () => Promise<Cliente[]>;
+    lancamentosJaAvisados: (productIds: string[]) => Promise<{ customerId: string; productId: string }[]>;
+    receberamLancamentoDesde: (horas: number) => Promise<string[]>;
     enviarLancamentos: (cliente: Cliente, produtos: Lancamento[]) => Promise<string | null>;
-    registrarLancamentos: (cliente: Cliente, referencia: string, token: string) => Promise<void>;
+    registrarLancamentos: (cliente: Cliente, productIds: string[], token: string) => Promise<void>;
     esperar?: (ms: number) => Promise<void>;
     log?: (...args: unknown[]) => void;
 };
@@ -239,22 +285,23 @@ export async function rodarReposicao(deps: DependenciasMarketing, config: Config
 
 export async function rodarLancamentos(deps: DependenciasMarketing, config: Config): Promise<number> {
     if (!config.lancamentos.ligado) return 0;
-    const { devido, referencia } = semanalDevido(config, deps.agora());
-    if (!devido) return 0;
+    // Sem lancamento novo, nao manda nada (nem "sem novidades").
+    const produtos = await deps.lancamentosRecentes(DIAS_DE_LANCAMENTO);
+    if (!lancamentoDevido(produtos, deps.agora())) return 0;
 
-    // Sem lancamento novo, nao manda nada (nem "sem novidades esta semana").
-    const produtos = await deps.lancamentosDaSemana(DIAS_DE_LANCAMENTO);
-    if (!produtos.length) return 0;
-
-    const clientes = (await deps.clientesSemOEmailDaSemana(referencia))
-        .filter((c) => !config.soContasTeste || ehContaTeste(c.nome))
-        .slice(0, MAXIMO_POR_RODADA);
+    const envios = planejarLancamentos(
+        produtos,
+        await deps.clientesCompradoras(),
+        await deps.lancamentosJaAvisados(produtos.map((p) => p.productId)),
+        await deps.receberamLancamentoDesde(HORAS_ENTRE_LANCAMENTOS),
+        config.soContasTeste,
+    ).slice(0, MAXIMO_POR_RODADA);
 
     let enviados = 0;
-    for (const cliente of clientes) {
-        const token = await deps.enviarLancamentos(cliente, produtos);
+    for (const { cliente, produtos: dela } of envios) {
+        const token = await deps.enviarLancamentos(cliente, dela);
         if (!token) continue;
-        await deps.registrarLancamentos(cliente, referencia, token);
+        await deps.registrarLancamentos(cliente, dela.map((p) => p.productId), token);
         enviados++;
         await (deps.esperar ?? padraoEsperar)(INTERVALO_ENTRE_ENVIOS_MS);
     }

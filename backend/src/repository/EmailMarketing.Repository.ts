@@ -6,6 +6,7 @@ import {
     chaveCor,
     continuaMesmaOnda,
     lerConfig,
+    referenciaLancamento,
     type Cliente,
     type Compra,
     type Config,
@@ -132,9 +133,9 @@ export async function registrarReposicao(envio: EnvioReposicao, token: string) {
 
 // Produto marcado como Lancamento (o mesmo filtro da pagina /lancamentos:
 // is_new e ativo) que entrou na loja nos ultimos `dias` dias.
-export async function lancamentosDaSemana(dias: number): Promise<Lancamento[]> {
+export async function lancamentosRecentes(dias: number): Promise<Lancamento[]> {
     const r = await db.execute(sql`
-        select id as "productId", name as "nome", slug, images->>0 as "foto"
+        select id as "productId", name as "nome", slug, images->>0 as "foto", created_at as "criadoEm"
         from products
         where is_new and active and created_at > now() - (${dias} || ' days')::interval
         order by created_at desc
@@ -143,12 +144,8 @@ export async function lancamentosDaSemana(dias: number): Promise<Lancamento[]> {
     return r.rows as unknown as Lancamento[];
 }
 
-// Quem ja comprou (pago), nao saiu da lista e ainda nao recebeu o e-mail desta
-// semana. referencia null (so o ensaio, antes da migracao) nao olha o registro.
-export async function clientesSemOEmailDaSemana(referencia: string | null): Promise<Cliente[]> {
-    const jaRecebeu = referencia === null ? sql`false` : sql`exists (
-        select 1 from emails_marketing em
-         where em.tipo = 'lancamentos' and em.referencia = ${referencia} and em.customer_id = cu.id)`;
+// Quem ja comprou (pago) e nao saiu da lista.
+export async function clientesCompradoras(): Promise<Cliente[]> {
     const r = await db.execute(sql`
         select cu.id as "customerId", cu.name as "nome", cu.email
         from customers cu
@@ -156,18 +153,39 @@ export async function clientesSemOEmailDaSemana(referencia: string | null): Prom
           and exists (select 1 from orders o where o.customer_id = cu.id
                         and o.payment_status in ('paid', 'refunded'))
           and ${naoSaiu(sql`cu.email`)}
-          and not ${jaRecebeu}
         order by cu.created_at
     `);
     return r.rows as unknown as Cliente[];
 }
 
-export async function registrarLancamentos(cliente: Cliente, referencia: string, token: string) {
-    await db.execute(sql`
-        insert into emails_marketing (tipo, referencia, customer_id, email, token)
-        values ('lancamentos', ${referencia}, ${cliente.customerId}, ${cliente.email}, ${token})
-        on conflict (tipo, referencia, customer_id) do nothing
+// Quem ja recebeu o aviso de cada produto (uma linha por produto avisado).
+export async function lancamentosJaAvisados(productIds: string[]) {
+    if (!productIds.length) return [];
+    const refs = productIds.map(referenciaLancamento);
+    const r = await db.execute(sql`
+        select customer_id as "customerId", substring(referencia from 9) as "productId"
+        from emails_marketing
+        where tipo = 'lancamentos' and referencia in (${lista(refs)})
     `);
+    return r.rows as unknown as { customerId: string; productId: string }[];
+}
+
+export async function receberamLancamentoDesde(horas: number): Promise<string[]> {
+    const r = await db.execute(sql`
+        select distinct customer_id as "customerId" from emails_marketing
+        where tipo = 'lancamentos' and enviado_em > now() - (${horas} || ' hours')::interval
+    `);
+    return (r.rows as { customerId: string }[]).map((x) => x.customerId);
+}
+
+export async function registrarLancamentos(cliente: Cliente, productIds: string[], token: string) {
+    for (const id of productIds) {
+        await db.execute(sql`
+            insert into emails_marketing (tipo, referencia, customer_id, email, token)
+            values ('lancamentos', ${referenciaLancamento(id)}, ${cliente.customerId}, ${cliente.email}, ${token})
+            on conflict (tipo, referencia, customer_id) do nothing
+        `);
+    }
 }
 
 // Link de descadastro: o token acha o e-mail e grava a saida na mesma lista

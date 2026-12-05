@@ -11,7 +11,7 @@ import {
     type Lancamento,
 } from '../../domain/EmailMarketing';
 
-// E-mails de marketing (reposicao e novidades da semana). Mesmo remetente e
+// E-mails de marketing (reposicao e lancamento). Mesmo remetente e
 // mesma moldura dos e-mails de pedido; a diferenca e o link de descadastro no
 // rodape e no cabecalho List-Unsubscribe (o Gmail mostra "Cancelar inscricao").
 
@@ -80,13 +80,13 @@ export function montarLancamentos(cliente: Cliente, produtos: Lancamento[], clie
     }
 
     const assunto = produtos.length === 1
-        ? `Novidade da semana: ${produtos[0].nome}`
-        : `Novidades da semana: ${produtos.length} lançamentos na Armmís`;
+        ? `Lançamento na Armmís: ${produtos[0].nome}`
+        : `${produtos.length} lançamentos novos na Armmís`;
     const html = emailLayout({
-        preheader: `${produtos.length === 1 ? 'Chegou peça nova' : `${produtos.length} peças novas`} no atacado esta semana.`,
-        titulo: 'Novidades da semana ✨',
+        preheader: `${produtos.length === 1 ? 'Chegou peça nova' : `${produtos.length} peças novas`} no atacado.`,
+        titulo: 'Chegou novidade ✨',
         corpo: `
-      <p style="margin:0 0 14px">Oi, ${escapeHtml(primeiroNome(cliente.nome))}! Olha o que entrou na loja nos últimos dias:</p>
+      <p style="margin:0 0 14px">Oi, ${escapeHtml(primeiroNome(cliente.nome))}! Acabou de entrar na loja:</p>
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${linhas.join('')}</table>`,
         botao: { texto: 'Ver todos os lançamentos', url: `${clientUrl}/lancamentos` },
         descadastroUrl: escapeHtml(linkDescadastro(clientUrl, token)),
@@ -118,5 +118,5 @@ export async function enviarReposicao(envio: EnvioReposicao): Promise<string | n
 export async function enviarLancamentos(cliente: Cliente, produtos: Lancamento[]): Promise<string | null> {
     const token = novoToken();
     const { assunto, html } = montarLancamentos(cliente, produtos, env.clientUrl, token);
-    return enviar(cliente.email, assunto, html, token, 'novidades da semana');
+    return enviar(cliente.email, assunto, html, token, 'lançamento');
 }
