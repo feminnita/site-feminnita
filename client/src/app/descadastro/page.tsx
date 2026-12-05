@@ -3,23 +3,24 @@
 import { Header } from "@/src/components/layout/Header";
 import { apiPost } from "@/src/services/api";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 // Link "Não quero mais receber novidades" dos e-mails de reposição e de
 // lançamentos. Pede UM clique de confirmação em vez de descadastrar ao abrir:
 // antivírus de e-mail costuma abrir os links sozinho, e isso tiraria da lista
 // quem nunca pediu. Não afeta os e-mails do pedido (pagamento, envio).
 export default function DescadastroPage() {
-    const [token, setToken] = useState("");
     const [estado, setEstado] = useState<"pronto" | "enviando" | "feito" | "erro">("pronto");
     const [erro, setErro] = useState("");
 
-    useEffect(() => {
-        // Lido de window (e não pelo useSearchParams) para a página não exigir <Suspense>.
-        setToken(new URLSearchParams(window.location.search).get("t") ?? "");
-    }, []);
-
     const confirmar = async () => {
+        // Lido de window (e não pelo useSearchParams) para a página não exigir <Suspense>.
+        const token = new URLSearchParams(window.location.search).get("t") ?? "";
+        if (!token) {
+            setErro("Link incompleto. Abra de novo pelo link do e-mail.");
+            setEstado("erro");
+            return;
+        }
         setEstado("enviando");
         try {
             await apiPost("/api/store/newsletter/descadastro", { token });
@@ -50,18 +51,14 @@ export default function DescadastroPage() {
                         <p className="mb-8 text-gray-600">
                             Você deixa de receber os e-mails de reposição e de lançamentos da Armmís.
                         </p>
-                        {!token ? (
-                            <p className="text-sm text-red-600">Link incompleto. Abra de novo pelo botão do e-mail.</p>
-                        ) : (
-                            <button
-                                type="button"
-                                onClick={confirmar}
-                                disabled={estado === "enviando"}
-                                className="rounded-xl bg-[#8C2F39] px-8 py-3 text-sm font-bold text-white disabled:opacity-60"
-                            >
-                                {estado === "enviando" ? "Cancelando…" : "Sim, não quero mais receber"}
-                            </button>
-                        )}
+                        <button
+                            type="button"
+                            onClick={confirmar}
+                            disabled={estado === "enviando"}
+                            className="rounded-xl bg-[#8C2F39] px-8 py-3 text-sm font-bold text-white disabled:opacity-60"
+                        >
+                            {estado === "enviando" ? "Cancelando…" : "Sim, não quero mais receber"}
+                        </button>
                         {estado === "erro" && <p className="mt-4 text-sm text-red-600">{erro}</p>}
                     </>
                 )}
