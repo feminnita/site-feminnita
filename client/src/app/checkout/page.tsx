@@ -21,6 +21,7 @@ import {
     type PecaEsgotada,
 } from "../../services/checkoutService";
 import { quoteShipping } from "../../services/shippingService";
+import { lerCepSalvo, salvarCep } from "../../utils/cepSalvo";
 import { registrarCarrinhoDeVisitante } from "../../services/cartLeadService";
 import { NaoSaiaAgora } from "../../components/checkout/NaoSaiaAgora";
 import { acceptResaleTerm, parseReacceptVersion } from "../../services/resaleTermService";
@@ -256,6 +257,33 @@ export default function CheckoutPage() {
     }, [authLoading, ready, customer, selectedItems, router, isProcessing]);
 
 
+    // 02/12: CEP calculado no carrinho chega preenchido (e com rua/cidade pelo ViaCEP).
+    // Endereço salvo da cliente logada tem prioridade; o CEP do carrinho só entra
+    // quando o campo ainda está vazio.
+    const preencherCepSalvo = async () => {
+        const salvo = lerCepSalvo();
+        if (!salvo) return;
+        const a = await lookup(salvo);
+        setForm((f) => {
+            if (f.cep) return f; // a cliente já digitou ou veio do endereço salvo
+            return {
+                ...f,
+                cep: salvo,
+                street: f.street || a?.logradouro || "",
+                neighborhood: f.neighborhood || a?.bairro || "",
+                city: f.city || a?.cidade || "",
+                state: f.state || a?.uf || "",
+            };
+        });
+    };
+
+    useEffect(() => {
+        if (authLoading || customer) return;
+        // fora do corpo do efeito: o lookup do CEP mexe em estado logo de saída
+        void Promise.resolve().then(preencherCepSalvo);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [authLoading, customer]);
+
     useEffect(() => {
         if (authLoading || !customer) return;
 
@@ -263,6 +291,7 @@ export default function CheckoutPage() {
             if (prof) setProfile(prof);
 
             const addr = addresses.find((a) => a.isDefault) ?? addresses[0];
+            if (!addr) preencherCepSalvo();
 
             setForm((f) => ({
                 ...f,
@@ -278,6 +307,7 @@ export default function CheckoutPage() {
                 state: f.state || addr?.state || "",
             }));
         });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [authLoading, customer]);
 
     const subtotal = selectedItems.reduce(
@@ -327,6 +357,7 @@ export default function CheckoutPage() {
     const handleCepBlur = async () => {
         const cep = form.cep.replace(/\D/g, "");
         if (cep.length !== 8) return;
+        salvarCep(cep);
 
         const addr = await lookup(cep);
         if (addr) {

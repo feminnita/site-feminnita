@@ -11,6 +11,7 @@ import { effectivePrice } from "../../utils/pricing";
 import { isSelected } from "../../utils/cart";
 import { PIX_DISCOUNT_RATE } from "../../utils/pricing";
 import { MinOrderStatus } from "../../components/common/MinOrderBar";
+import { CartFrete } from "../../components/cart/CartFrete";
 import type { CartItem } from "../../types/cart/cart";
 import type { SkuStock, StoreProduct } from "../../types/product/products";
 import { AlertCircle, ShoppingBag, Trash2 } from "lucide-react";
@@ -120,6 +121,11 @@ export default function CartPage() {
     // Frete é cotado por CEP no checkout (Melhor Envio). No carrinho não há CEP,
     // então não inventamos valor — total mentiroso é pior que total ausente.
     const total = selectedSubtotal;
+    // 02/12: o resumo dizia "Total R$ 25,00 / no PIX (5% OFF)" sem mostrar o valor
+    // no Pix (R$ 23,75). Mesmo cálculo do checkout e do servidor, em centavos.
+    const totalPix =
+        (Math.round(total * 100) - Math.round(Math.round(total * 100) * PIX_DISCOUNT_RATE)) / 100;
+    const itensSelecionados = items.filter(isSelected);
 
     if (items.length === 0) {
         return (
@@ -202,6 +208,9 @@ export default function CartPage() {
                                             src={item.images?.[0] || "/placeholder.png"}
                                             alt={item.name}
                                             fill
+                                            // 02/12: sem "sizes" o next/image pedia a foto em 1920 px
+                                            // para um quadrado de 96 px; no celular ficava cinza até baixar.
+                                            sizes="96px"
                                             className="object-cover"
                                         />
                                     </div>
@@ -303,18 +312,20 @@ export default function CartPage() {
                                     </span>
                                     <span>R$ {selectedSubtotal.toFixed(2).replace(".", ",")}</span>
                                 </div>
-                                <div className="flex justify-between text-gray-500">
-                                    <span>Frete</span>
-                                    <span>Calculado no checkout</span>
-                                </div>
                             </div>
+
+                            <CartFrete items={itensSelecionados} />
 
                             <div className="border-t pt-4">
                                 <div className="flex justify-between text-lg font-semibold">
-                                    <span>Total</span>
+                                    <span>Total dos produtos</span>
                                     <span>R$ {total.toFixed(2).replace(".", ",")}</span>
                                 </div>
-                                <p className="mt-1 text-xs text-gray-500">no PIX ({Math.round(PIX_DISCOUNT_RATE * 100)}% OFF)</p>
+                                <div className="mt-1 flex justify-between text-sm font-medium text-green-700">
+                                    <span>No PIX ({Math.round(PIX_DISCOUNT_RATE * 100)}% OFF)</span>
+                                    <span>R$ {totalPix.toFixed(2).replace(".", ",")}</span>
+                                </div>
+                                <p className="mt-1 text-xs text-gray-500">Frete à parte, escolhido no checkout.</p>
                             </div>
 
                             {selectedCount === 0 ? (
