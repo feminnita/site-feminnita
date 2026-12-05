@@ -263,4 +263,10 @@ export const REDIRECIONAMENTOS_TRAY: ReadonlyArray<readonly [string, string]> = 
     ["/masculino/pijama-masculino-adulto-manga-longa-malha-pv-verde-agua", "/categoria/masculino"],
     ["/baby-doll/short-doll-estampado-baby-doll-conforto-pijama-femini", "/categoria/feminino-baby-doll"],
     ["/pijamas/pijama-meia-coxa-masculino-bermuda-de-dormir", "/categoria/masculino"],
+    // 05/12: atalhos que cliente antiga digita ou que aparecem em link velho e davam 404.
+    ["/blusas", "/categoria/blusa"],
+    ["/blusa", "/categoria/blusa"],
+    ["/pijamas", "/produtos"],
+    ["/novidades", "/lancamentos"],
+    ["/loja", "/"],
 ];
