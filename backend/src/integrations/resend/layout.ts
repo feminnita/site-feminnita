@@ -20,6 +20,9 @@ export function emailLayout(input: {
     corpo: string;
     botao?: { texto: string; url: string };
     rodapeExtra?: string;
+    // So nos e-mails de marketing. E-mail de pedido nao leva: nao se descadastra
+    // de saber que o pagamento caiu.
+    descadastroUrl?: string;
 }): string {
     const botao = input.botao
         ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:28px auto 0">
@@ -75,6 +78,10 @@ export function emailLayout(input: {
       <p style="margin:18px 0 0;font-size:11px;color:#a1a1aa">
         Armmís · Pijamas e moda íntima no atacado · Nova Friburgo, RJ
       </p>
+      ${input.descadastroUrl ? `<p style="margin:8px 0 0;font-size:11px;color:#a1a1aa">
+        Você recebe este e-mail porque já comprou na Armmís.
+        <a href="${input.descadastroUrl}" style="color:#a1a1aa;text-decoration:underline">Não quero mais receber novidades</a>
+      </p>` : ''}
 
     </td></tr>
   </table>

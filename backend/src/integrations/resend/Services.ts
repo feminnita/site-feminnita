@@ -112,7 +112,7 @@ function formatBRL(value: string): string {
 // so marca como enviado quando o envio da certo — entao a cliente ficava presa
 // na fila, selecionada de hora em hora, sem nunca receber nada. Campo faltando
 // tem que virar texto vazio, nao excecao: o pior e-mail e o que nao sai.
-function escapeHtml(value: string | null | undefined): string {
+export function escapeHtml(value: string | null | undefined): string {
     return String(value ?? '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
