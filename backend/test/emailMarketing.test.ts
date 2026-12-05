@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import {
     lerConfig,
     ehContaTeste,
-    semanalDevido,
+    lancamentoDevido,
+    planejarLancamentos,
     continuaMesmaOnda,
     planejarReposicao,
     rodarReposicao,
@@ -36,14 +37,9 @@ test('sem chave, chave torta ou ligado como texto: tudo desligado e preso ao tes
     }
 });
 
-test('padrao do semanal: segunda-feira as 9h', () => {
-    const c = lerConfig({});
-    assert.equal(c.lancamentos.diaSemana, 1);
-    assert.equal(c.lancamentos.hora, 9);
-    const d = lerConfig({ lancamentos: { ligado: true, dia_semana: 0, hora: 0 } });
-    assert.equal(d.lancamentos.diaSemana, 0); // domingo e valido, nao cai no padrao
-    assert.equal(d.lancamentos.hora, 0);
-    assert.equal(lerConfig({ lancamentos: { dia_semana: 9, hora: 30 } }).lancamentos.diaSemana, 1);
+test('versao semanal antiga na chave: dia e hora sao ignorados', () => {
+    const c = lerConfig({ lancamentos: { ligado: true, dia_semana: 1, hora: 9 } });
+    assert.deepEqual(c.lancamentos, { ligado: true });
 });
 
 test('so as tres contas de teste, sem acento e sem maiuscula', () => {
@@ -57,14 +53,34 @@ test('so as tres contas de teste, sem acento e sem maiuscula', () => {
 
 // ---------------------------------------------------------------- horario
 
-test('semanal: no dia e a partir da hora de Brasilia', () => {
-    const seg9h = lerConfig({ lancamentos: { ligado: true } });
-    // 07/12/2026 e segunda. 12:00 UTC = 9h em Brasilia.
-    assert.deepEqual(semanalDevido(seg9h, new Date('2026-12-07T12:00:00Z')), { devido: true, referencia: 'semana-2026-12-07' });
-    assert.equal(semanalDevido(seg9h, new Date('2026-12-07T11:59:00Z')).devido, false); // 8h59
-    assert.equal(semanalDevido(seg9h, new Date('2026-12-08T02:30:00Z')).devido, true); // 23h30 de segunda
-    assert.equal(semanalDevido(seg9h, new Date('2026-12-08T03:00:00Z')).devido, false); // ja e terca
-    assert.equal(semanalDevido(seg9h, new Date('2026-12-08T12:00:00Z')).devido, false);
+const TOP = { productId: 'p1', nome: 'Top Ibiza', slug: 'top-ibiza', foto: null, criadoEm: '2026-12-07T10:00:00Z' };
+const SHORT = { productId: 'p2', nome: 'Short Doll', slug: 'short-doll', foto: null, criadoEm: '2026-12-07T10:30:00Z' };
+
+test('lancamento: espera 2 h sem produto novo e so entre 8h e 20h de Brasilia', () => {
+    // SHORT entrou 10:30 UTC (7h30 de Brasilia); o lote fecha 12:30 UTC.
+    assert.equal(lancamentoDevido([TOP, SHORT], new Date('2026-12-07T12:29:00Z')), false);
+    assert.equal(lancamentoDevido([TOP, SHORT], new Date('2026-12-07T12:30:00Z')), true); // 9h30
+    assert.equal(lancamentoDevido([TOP, SHORT], new Date('2026-12-07T22:59:00Z')), true); // 19h59
+    assert.equal(lancamentoDevido([TOP, SHORT], new Date('2026-12-07T23:00:00Z')), false); // 20h: fim do horario
+    assert.equal(lancamentoDevido([TOP, SHORT], new Date('2026-12-08T10:59:00Z')), false); // 7h59 do dia seguinte
+    assert.equal(lancamentoDevido([TOP, SHORT], new Date('2026-12-08T11:00:00Z')), true); // 8h
+    assert.equal(lancamentoDevido([], new Date('2026-12-07T15:00:00Z')), false);
+});
+
+test('lancamento: so o que a cliente ainda nao recebeu, e nada para quem recebeu ha pouco', () => {
+    const envios = planejarLancamentos(
+        [TOP, SHORT],
+        [MARIA, CHRIS, { customerId: 'c-ana', nome: 'Ana', email: 'ana@exemplo.com' }],
+        [{ customerId: 'c-maria', productId: 'p1' }],
+        ['c-ana'],
+        false,
+    );
+    assert.deepEqual(envios.map((e) => [e.cliente.customerId, e.produtos.map((p) => p.productId)]), [
+        ['c-maria', ['p2']],
+        ['c-chris', ['p1', 'p2']],
+    ]);
+    const tudoAvisado = planejarLancamentos([TOP], [MARIA], [{ customerId: 'c-maria', productId: 'p1' }], [], false);
+    assert.deepEqual(tudoAvisado, []);
 });
 
 test('onda de reposicao: some por menos de 3 dias e a mesma', () => {
@@ -125,15 +141,17 @@ function mocks(over: Partial<DependenciasMarketing> = {}) {
     const registrados: string[] = [];
     const deps: DependenciasMarketing = {
         lerConfig: async () => lerConfig({}),
-        agora: () => new Date('2026-12-07T13:00:00Z'), // segunda, 10h
+        agora: () => new Date('2026-12-07T13:00:00Z'), // 10h de Brasilia, lote parado ha 3 h
         coresMarcadas: async () => [BLUSA],
         ondaDaCor: async () => 'onda1',
         comprasDosProdutos: async () => [compra(MARIA, 'p-blusa', 'Lilás'), compra(CHRIS, 'p-blusa', 'Lilás')],
         jaAvisadasNasOndas: async () => [],
         enviarReposicao: async (e) => { enviados.push(`rep:${e.customerId}`); return 'tokentokentokentoken'; },
         registrarReposicao: async (e) => { registrados.push(`rep:${e.customerId}`); },
-        lancamentosDaSemana: async () => [{ productId: 'p1', nome: 'Top Ibiza', slug: 'top-ibiza', foto: null }],
-        clientesSemOEmailDaSemana: async () => [MARIA, CHRIS],
+        lancamentosRecentes: async () => [TOP],
+        clientesCompradoras: async () => [MARIA, CHRIS],
+        lancamentosJaAvisados: async () => [],
+        receberamLancamentoDesde: async () => [],
         enviarLancamentos: async (c) => { enviados.push(`lan:${c.customerId}`); return 'tokentokentokentoken'; },
         registrarLancamentos: async (c) => { registrados.push(`lan:${c.customerId}`); },
         esperar: async () => undefined,
@@ -168,16 +186,27 @@ test('falha no Resend: nao marca como avisada (entra na proxima rodada)', async 
     assert.deepEqual(registrados, []);
 });
 
-test('semana sem lancamento novo: nao manda', async () => {
-    const { deps, enviados } = mocks({ lancamentosDaSemana: async () => [] });
+test('sem lancamento novo: nao manda', async () => {
+    const { deps, enviados } = mocks({ lancamentosRecentes: async () => [] });
     assert.equal(await rodarLancamentos(deps, ligado(false)), 0);
     assert.deepEqual(enviados, []);
 });
 
-test('fora do dia marcado: nao manda', async () => {
-    const { deps, enviados } = mocks({ agora: () => new Date('2026-12-08T13:00:00Z') }); // terca
+test('lote ainda chegando (produto novo ha menos de 2 h): espera', async () => {
+    const { deps, enviados } = mocks({ lancamentosRecentes: async () => [TOP, { ...SHORT, criadoEm: '2026-12-07T12:00:00Z' }] });
     assert.equal(await rodarLancamentos(deps, ligado(false)), 0);
     assert.deepEqual(enviados, []);
+});
+
+test('lancamento: grava um registro por produto avisado', async () => {
+    const gravados: string[] = [];
+    const { deps } = mocks({
+        lancamentosRecentes: async () => [TOP, SHORT],
+        clientesCompradoras: async () => [MARIA],
+        registrarLancamentos: async (c, ids) => { gravados.push(`${c.customerId}:${ids.join(',')}`); },
+    });
+    assert.equal(await rodarLancamentos(deps, ligado(false)), 1);
+    assert.deepEqual(gravados, ['c-maria:p1,p2']);
 });
 
 // ---------------------------------------------------------------- e-mail montado
@@ -201,8 +230,9 @@ test('e-mail de reposicao: texto, foto, link na cor e descadastro', async () => 
     assert.match(r.html, /_next\/image\?url=https%3A%2F%2Fpub-x\.r2\.dev%2Fblusa\.jpg/);
     assert.match(r.html, /\/descadastro\?t=TOKEN_DE_TESTE_123456/);
 
-    const l = montarLancamentos(MARIA, [{ productId: 'p1', nome: 'Top Ibiza', slug: 'top-ibiza', foto: null }], 'https://www.armmis.com.br', 'TOKEN_DE_TESTE_123456');
-    assert.match(l.html, /Novidades da semana/);
+    const l = montarLancamentos(MARIA, [TOP], 'https://www.armmis.com.br', 'TOKEN_DE_TESTE_123456');
+    assert.equal(l.assunto, 'Lançamento na Armmís: Top Ibiza');
+    assert.match(l.html, /Chegou novidade/);
     assert.match(l.html, /\/produto\/top-ibiza/);
     assert.match(l.html, /\/descadastro\?t=TOKEN_DE_TESTE_123456/);
 });

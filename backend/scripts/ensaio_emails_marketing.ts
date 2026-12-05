@@ -1,5 +1,5 @@
 // ENSAIO dos e-mails de marketing: lista quem receberia o aviso de reposicao e
-// as novidades da semana AGORA, sem enviar nada e sem gravar nada no banco.
+// o aviso de lancamento AGORA, sem enviar nada e sem gravar nada no banco.
 //
 //   cd backend && npx tsx scripts/ensaio_emails_marketing.ts
 //
@@ -45,16 +45,23 @@ async function main() {
     console.log(`Receberiam agora: ${envios.length} (clientes reais: ${reaisReposicao}).`);
 
     // ------------------------------------------------ lancamentos
-    console.log('\n=== NOVIDADES DA SEMANA ===');
-    const { devido, referencia } = D.semanalDevido(config, agora);
-    console.log(`Dia marcado: ${D.DIAS_DA_SEMANA[config.lancamentos.diaSemana]} a partir das ${config.lancamentos.hora}h (Brasília). Agora ${devido ? 'É' : 'não é'} a hora.`);
-    const produtos = await Repo.lancamentosDaSemana(D.DIAS_DE_LANCAMENTO);
-    if (!produtos.length) console.log('Nenhum lançamento novo nos últimos 7 dias: o e-mail NÃO sairia.');
-    for (const p of produtos) console.log(`- ${p.nome}`);
-    const clientes = produtos.length ? await Repo.clientesSemOEmailDaSemana(migrada ? referencia : null) : [];
-    for (const c of clientes) console.log(`  -> ${pessoa(c)}`);
-    const reaisSemana = clientes.filter((c) => !D.ehContaTeste(c.nome)).length;
-    console.log(`Receberiam: ${clientes.length} (clientes reais: ${reaisSemana}).`);
+    console.log('\n=== AVISO DE LANÇAMENTO ===');
+    const produtos = await Repo.lancamentosRecentes(D.DIAS_DE_LANCAMENTO);
+    if (!produtos.length) console.log('Nenhum lançamento nos últimos 7 dias: o e-mail NÃO sairia.');
+    for (const p of produtos) console.log(`- ${p.nome} (entrou ${new Date(p.criadoEm).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })})`);
+    console.log(`Já pode sair agora (lote parado há ${D.HORAS_DE_CALMARIA} h e entre ${D.HORA_INICIO}h e ${D.HORA_FIM}h)? ${D.lancamentoDevido(produtos, agora) ? 'SIM' : 'não'}`);
+    const envLan = produtos.length
+        ? D.planejarLancamentos(
+              produtos,
+              await Repo.clientesCompradoras(),
+              migrada ? await Repo.lancamentosJaAvisados(produtos.map((p) => p.productId)) : [],
+              migrada ? await Repo.receberamLancamentoDesde(D.HORAS_ENTRE_LANCAMENTOS) : [],
+              false,
+          )
+        : [];
+    for (const e of envLan) console.log(`  -> ${pessoa(e.cliente)}: ${e.produtos.length} produto(s)`);
+    const reaisLan = envLan.filter((e) => !D.ehContaTeste(e.cliente.nome)).length;
+    console.log(`Receberiam: ${envLan.length} (clientes reais: ${reaisLan}).`);
 
     console.log('\nNada foi enviado e nada foi gravado.');
 }

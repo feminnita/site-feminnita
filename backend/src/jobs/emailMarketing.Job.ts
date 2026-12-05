@@ -2,7 +2,7 @@ import * as Repo from '../repository/EmailMarketing.Repository';
 import * as Marketing from '../integrations/resend/Marketing';
 import { rodarLancamentos, rodarReposicao, type DependenciasMarketing } from '../domain/EmailMarketing';
 
-// Aviso de reposicao e novidades da semana para quem ja comprou.
+// Aviso de reposicao e de lancamento para quem ja comprou (sem dia marcado).
 //
 // Roda de hora em hora, como o carrinho abandonado. Com a chave
 // site_settings "email_marketing" desligada (o padrao), a rodada so le a
@@ -20,8 +20,10 @@ export const dependencias: DependenciasMarketing = {
     jaAvisadasNasOndas: Repo.jaAvisadasNasOndas,
     enviarReposicao: Marketing.enviarReposicao,
     registrarReposicao: Repo.registrarReposicao,
-    lancamentosDaSemana: Repo.lancamentosDaSemana,
-    clientesSemOEmailDaSemana: Repo.clientesSemOEmailDaSemana,
+    lancamentosRecentes: Repo.lancamentosRecentes,
+    clientesCompradoras: Repo.clientesCompradoras,
+    lancamentosJaAvisados: Repo.lancamentosJaAvisados,
+    receberamLancamentoDesde: Repo.receberamLancamentoDesde,
     enviarLancamentos: Marketing.enviarLancamentos,
     registrarLancamentos: Repo.registrarLancamentos,
 };
@@ -35,7 +37,7 @@ export async function rodarEmailsDeMarketing() {
     if (reposicao) console.log(`E-mail de reposição: ${reposicao} enviado(s)${teste}.`);
 
     const lancamentos = await rodarLancamentos(dependencias, config);
-    if (lancamentos) console.log(`E-mail de novidades da semana: ${lancamentos} enviado(s)${teste}.`);
+    if (lancamentos) console.log(`E-mail de lançamento: ${lancamentos} enviado(s)${teste}.`);
 }
 
 export function startEmailMarketingJob() {
