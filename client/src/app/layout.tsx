@@ -28,9 +28,12 @@ export const metadata: Metadata = {
     default: "Armmís | Pijamas e Moda Íntima no Atacado",
     template: "%s | Armmís",
   },
+  // 05/12: "antiga Feminnita" para quem procura a marca antiga no Google reconhecer o site.
   description:
-    "Pijamas e moda íntima feminina no atacado, direto da fábrica. Pedido mínimo R$ 199. Para revendedoras e lojistas, com entrega para todo o Brasil.",
+    "Armmís (antiga Feminnita): pijamas e moda íntima feminina no atacado, direto da fábrica. Pedido mínimo R$ 199. Para revendedoras e lojistas, com entrega para todo o Brasil.",
   keywords: [
+    "feminnita",
+    "feminnita atacado",
     "pijama atacado",
     "pijama feminino atacado",
     "moda íntima atacado",

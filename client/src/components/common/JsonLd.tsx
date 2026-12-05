@@ -93,6 +93,8 @@ export function organizationSchema(base: string) {
         "@context": "https://schema.org",
         "@type": "Organization",
         name: "Armmís",
+        // 05/12: marca antiga, para o Google ligar "Feminnita" a este site.
+        alternateName: ["Feminnita", "Armmis"],
         url: base,
         logo: `${base}/favicon-512.png`,
         description:
