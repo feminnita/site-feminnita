@@ -22,6 +22,15 @@ export async function fetchProduct(idOrSlug: string): Promise<StoreProduct | nul
     return apiGet<StoreProduct>(`/api/store/products/${idOrSlug}`);
 }
 
+// Versão do SERVIDOR (page.tsx do produto). A página esperava a API a cada
+// visita (Vercel nos EUA -> Render no Oregon): no celular a tela ficava em branco
+// ~2 s antes de começar a baixar qualquer coisa. Com 60 s de cache, quem chega
+// pelo anúncio recebe o HTML na hora. O estoque continua vindo ao vivo (busca no
+// navegador) e o preço do pedido é recalculado no backend.
+export async function fetchProductServer(idOrSlug: string): Promise<StoreProduct | null> {
+    return apiGet<StoreProduct>(`/api/store/products/${idOrSlug}`, 60);
+}
+
 export async function fetchProductStock(idOrSlug: string): Promise<SkuStock[]> {
     return (await apiGet<SkuStock[]>(`/api/store/products/${idOrSlug}/stock`)) ?? [];
 }

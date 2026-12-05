@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ProductCarousel } from "./ProductCarousel";
 import { fetchProducts } from "../../services/productsService";
 import type { StoreProduct } from "../../types/product/products";
@@ -17,9 +17,33 @@ export function RelatedSections({ productId, categoryId }: Props) {
     const [complete, setComplete] = useState<StoreProduct[]>([]);
     const [alsoLike, setAlsoLike] = useState<StoreProduct[]>([]);
     const [novelties, setNovelties] = useState<StoreProduct[]>([]);
+    // A lista de produtos (~275 KB, todos os produtos) so e buscada quando a
+    // cliente rola perto dos carrosseis, no fim da pagina. Antes ela era baixada
+    // e processada logo na abertura, junto com a foto principal.
+    const marcoRef = useRef<HTMLDivElement>(null);
+    const [perto, setPerto] = useState(false);
 
     useEffect(() => {
-        if (!productId) return;
+        const el = marcoRef.current;
+        if (!el || typeof IntersectionObserver === "undefined") {
+            setPerto(true);
+            return;
+        }
+        const io = new IntersectionObserver(
+            ([entry]) => {
+                if (entry.isIntersecting) {
+                    setPerto(true);
+                    io.disconnect();
+                }
+            },
+            { rootMargin: "800px 0px" },
+        );
+        io.observe(el);
+        return () => io.disconnect();
+    }, []);
+
+    useEffect(() => {
+        if (!productId || !perto) return;
         let cancelled = false;
 
         fetchProducts()
@@ -89,10 +113,11 @@ export function RelatedSections({ productId, categoryId }: Props) {
         return () => {
             cancelled = true;
         };
-    }, [productId, categoryId]);
+    }, [productId, categoryId, perto]);
 
     return (
         <>
+            <div ref={marcoRef} aria-hidden="true" />
             <ProductCarousel title="Complete seu pedido" products={complete} />
             <ProductCarousel title="Você também pode gostar" products={alsoLike} />
             <ProductCarousel title="Novidades" products={novelties} />

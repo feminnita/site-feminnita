@@ -28,9 +28,11 @@ import { effectivePrice } from "../../../utils/pricing";
 export default function ProductPageClient({
     id,
     initialProduct = null,
+    initialCor = null,
 }: {
     id: string;
     initialProduct?: StoreProduct | null;
+    initialCor?: string | null;
 }) {
     const {
         product,
@@ -55,7 +57,7 @@ export default function ProductPageClient({
         displayImages,
         handleAddToCart,
         skus,
-    } = useProductPage(id, initialProduct);
+    } = useProductPage(id, initialProduct, initialCor);
 
     if (loadingProduct) {
         return (

@@ -15,6 +15,10 @@ const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
   weight: ["300", "400", "500", "600", "700"],
   style: ["normal", "italic"],
+  // Só o blog usa esta fonte. Com preload, TODA página (inclusive a de produto
+  // que abre pelo anúncio) baixava os arquivos dela disputando a rede com a foto
+  // principal. Sem preload ela só é baixada onde aparece.
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -121,16 +125,17 @@ export default function RootLayout({
         )}
 
         {/* Google Analytics 4 */}
+        {/* O gtag.js (179 KB) era carregado por <Script src>, que poe um
+            <link rel="preload"> no topo do HTML: no 4G ele baixava junto com a
+            foto principal do produto e a atrasava. Agora o proprio trecho
+            inline injeta o gtag.js na mesma hora em que ja rodava (depois da
+            pagina ficar interativa), igual ao pixel do Meta. Os eventos
+            (page_view, view_item, add_to_cart...) ficam na fila do dataLayer e
+            saem quando ele termina de baixar. */}
         {GA4_ID && (
-          <>
-            <Script
-              src={`https://www.googletagmanager.com/gtag/js?id=${GA4_ID}`}
-              strategy="afterInteractive"
-            />
-            <Script id="ga4" strategy="afterInteractive">
-              {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA4_ID}',{page_path:window.location.pathname});`}
-            </Script>
-          </>
+          <Script id="ga4" strategy="afterInteractive">
+            {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA4_ID}',{page_path:window.location.pathname});var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=${GA4_ID}';document.head.appendChild(s);`}
+          </Script>
         )}
 
         {/* Facebook Pixel */}

@@ -19,7 +19,19 @@ import { recordCartColor, recordColorClick } from "@/src/lib/colorAffinity";
 import { registrar } from "@/src/lib/eventos";
 import type { SkuStock, StoreProduct } from "@/src/types/product/products";
 
-export function useProductPage(idOverride?: string, initialProduct: StoreProduct | null = null) {
+// Cor que a pagina abre: a do ?cor= (cards de cor da vitrine) ou a 1a do produto.
+function corInicial(product: StoreProduct, pedida: string | null | undefined): string {
+    const daUrl = pedida
+        ? product.colors.find((c) => normalizeColorKey(c) === normalizeColorKey(pedida))
+        : undefined;
+    return daUrl || product.colors[0] || "";
+}
+
+export function useProductPage(
+    idOverride?: string,
+    initialProduct: StoreProduct | null = null,
+    initialCor: string | null = null,
+) {
     const params = useParams();
     const cart = useCart();
     const swatches = useColorSwatches();
@@ -29,7 +41,14 @@ export function useProductPage(idOverride?: string, initialProduct: StoreProduct
     const [skus, setSkus] = useState<SkuStock[]>([]);
     const [selectedImage, setSelectedImage] = useState(0);
     const [showVideo, setShowVideo] = useState(false);
-    const [selectedColor, setSelectedColor] = useState("");
+    // A cor ja nasce escolhida quando o servidor mandou o produto. Antes nascia
+    // vazia e so era escolhida depois do JavaScript carregar: o HTML vinha com a
+    // capa do produto e, segundos depois, a foto grande trocava pela foto da 1a
+    // cor (73 de 75 produtos). O celular baixava DUAS fotos grandes e a pagina so
+    // "terminava" de aparecer na segunda.
+    const [selectedColor, setSelectedColor] = useState(() =>
+        initialProduct ? corInicial(initialProduct, initialCor) : "",
+    );
     const [selectedSize, setSelectedSize] = useState("");
     const [quantity, setQuantity] = useState(1);
     const [isFavorite, setIsFavorite] = useState(false);
@@ -77,12 +96,7 @@ export function useProductPage(idOverride?: string, initialProduct: StoreProduct
         // useSearchParams) porque aqui ja estamos no navegador, e assim a
         // pagina nao passa a exigir um <Suspense> so por causa disto.
         const pedida = new URLSearchParams(window.location.search).get("cor");
-        const daUrl = pedida
-            ? product.colors.find(
-                  (c) => normalizeColorKey(c) === normalizeColorKey(pedida),
-              )
-            : undefined;
-        setSelectedColor(daUrl || product.colors[0] || "");
+        setSelectedColor(corInicial(product, pedida));
         trackProductView(product.id);
         // trackProductView incrementa o contador antigo do produto (numero sem
         // data e sem sessao). Este aqui grava o evento com data, sessao e

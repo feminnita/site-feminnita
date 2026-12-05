@@ -1,4 +1,5 @@
 import { fetchSettings } from "../../services/settingsService";
+import { bannerOtimizado } from "../../utils/bannerOtimizado";
 
 // Fileira do Instagram na home, logo abaixo do vídeo da vitrine.
 //
@@ -69,7 +70,10 @@ export async function InstagramFeed() {
                                 className="group relative block aspect-square overflow-hidden rounded-lg bg-gray-100"
                             >
                                 <img
-                                    src={post.src}
+                                    {...bannerOtimizado(
+                                        post.src,
+                                        "(min-width: 1024px) 17vw, (min-width: 768px) 33vw, 50vw",
+                                    )}
                                     alt={post.alt}
                                     loading="lazy"
                                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
