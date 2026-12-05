@@ -30,13 +30,16 @@ function BuscaContent() {
     }, [query, allProducts]);
 
     const searchProducts = (searchTerm: string) => {
-        const term = searchTerm.toLowerCase();
-        const achados = allProducts.filter(
-            (p) =>
-                p.name.toLowerCase().includes(term) ||
-                p.code?.toLowerCase().includes(term) ||
-                p.category.toLowerCase().includes(term),
-        );
+        // 05/12: cada palavra pode estar em qualquer lugar (nome, código ou
+        // categoria) e sem acento — "pijama diana confortavel" acha o produto.
+        // Antes só achava a frase inteira, na mesma ordem.
+        const semAcento = (s: string) =>
+            s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+        const palavras = semAcento(searchTerm).split(/\s+/).filter(Boolean);
+        const achados = allProducts.filter((p) => {
+            const texto = semAcento(`${p.name} ${p.code ?? ""} ${p.category}`);
+            return palavras.every((w) => texto.includes(w));
+        });
         setResults(achados);
 
         // Só registra depois que o catálogo chegou. Antes disso allProducts está
