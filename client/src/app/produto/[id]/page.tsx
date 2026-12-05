@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { fetchProduct } from "@/src/services/productsService";
+import { fetchProductServer as fetchProduct } from "@/src/services/productsService";
 import {
     JsonLd,
     breadcrumbSchema,
@@ -107,10 +107,15 @@ export async function generateMetadata({
 
 export default async function ProductPage({
     params,
+    searchParams,
 }: {
     params: Promise<{ id: string }>;
+    searchParams: Promise<{ cor?: string | string[] }>;
 }) {
     const { id } = await params;
+    // ?cor= dos cards da vitrine: lido aqui para a foto certa ja vir no HTML.
+    const { cor } = await searchParams;
+    const initialCor = (Array.isArray(cor) ? cor[0] : cor) ?? null;
 
     // Os dados estruturados sao montados AQUI, no servidor, e nao dentro do
     // componente de cliente. La eles so existiam depois que a pagina carregava no
@@ -152,7 +157,11 @@ export default async function ProductPage({
                 vazia (so o circulo girando) e o celular buscava o produto de novo
                 para so entao pedir a foto: no Clarity de 16/11 a foto principal
                 levava 6,6 s para aparecer. Assim a foto ja vem no HTML. */}
-            <ProductPageClient id={id} initialProduct={product} />
+            <ProductPageClient
+                id={id}
+                initialProduct={product}
+                initialCor={initialCor}
+            />
         </>
     );
 }

@@ -130,6 +130,17 @@ export function ProductGallery({
     const isFileVideo = kind === "file";
     const isYouTube = kind === "youtube";
 
+    // Largura real da miniatura no celular: a linha divide a tela (~390 px menos
+    // margens) entre as miniaturas, com teto de 112 px. Com "112px" fixo o
+    // celular baixava cada miniatura no dobro do tamanho em que ela aparece, e
+    // elas disputavam a rede com a foto principal.
+    const qtdMiniaturas = images.length + (videoUrl ? 1 : 0);
+    const larguraMiniaturaCelular = Math.min(
+        112,
+        Math.ceil((388 - 8 * (qtdMiniaturas - 1)) / Math.max(qtdMiniaturas, 1)),
+    );
+    const sizesMiniatura = `(max-width: 767px) ${larguraMiniaturaCelular}px, 112px`;
+
     // md:self-start — a galeria é uma célula da grade de 2 colunas e, por padrão,
     // ESTICA até a altura da coluna vizinha. Quando a descrição e as avaliações
     // passaram para a coluna da direita, ela ficou bem mais alta (1325px) e a foto
@@ -169,7 +180,7 @@ export function ProductGallery({
                                 src={image}
                                 alt={`${productName} ${index + 1}`}
                                 fill
-                                sizes="112px"
+                                sizes={sizesMiniatura}
                                 className="object-cover"
                             />
                         </button>
@@ -206,7 +217,7 @@ export function ProductGallery({
                                             src={images[0]}
                                             alt="vídeo"
                                             fill
-                                            sizes="112px"
+                                            sizes={sizesMiniatura}
                                             className="object-cover opacity-40"
                                         />
                                     )}
@@ -259,7 +270,10 @@ export function ProductGallery({
                         src={images[selectedImage]}
                         alt={productName}
                         fill
-                        sizes="(max-width: 768px) 384px, 45vw"
+                        // Celular estreito: a foto ocupa a tela menos as margens
+                        // (358 px num aparelho de 390), não 384 px. Com o valor
+                        // certo o celular de tela 3x pega a de 1080 px, não a de 1200.
+                        sizes="(max-width: 415px) calc(100vw - 32px), (max-width: 768px) 384px, 45vw"
                         className={`cursor-zoom-in object-cover transition-transform duration-200 ease-out ${zooming ? "scale-[2]" : "scale-100"
                             }`}
                         style={{ transformOrigin: zoomOrigin }}

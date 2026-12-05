@@ -43,10 +43,13 @@ async function send<T>(method: string, path: string, body?: unknown, timeoutMs =
   return data as T | null;
 }
 
-export async function apiGet<T>(path: string): Promise<T | null> {
+// revalidate (segundos): só no servidor — guarda a resposta no cache de dados
+// do Next por esse tempo. No navegador o campo `next` é ignorado.
+export async function apiGet<T>(path: string, revalidate?: number): Promise<T | null> {
   try {
     const response = await fetch(`${API_URL}${path}`, {
       credentials: "include",
+      ...(revalidate !== undefined ? { next: { revalidate } } : {}),
     });
 
     if (!response.ok) return null;

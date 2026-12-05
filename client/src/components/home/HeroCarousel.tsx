@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Slide } from "../../types/banners/banners";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { bannerOtimizado } from "../../utils/bannerOtimizado";
 
 export function HeroCarousel({ slides }: { slides: Slide[] }) {
     const [current, setCurrent] = useState(0);
@@ -135,15 +136,24 @@ export function HeroCarousel({ slides }: { slides: Slide[] }) {
             // mobile é obrigatório; desktop opcional → se faltar, cai pro mobile
             const mobileSrc = slide.srcMobile || slide.src;
             const desktopSrc = slide.src || slide.srcMobile || mobileSrc;
+            // Banner ocupa a largura toda: versao otimizada na largura da tela.
+            const desk = bannerOtimizado(desktopSrc, "100vw");
+            const mob = bannerOtimizado(mobileSrc, "100vw");
             // <picture>/media: só a imagem certa por largura é baixada (não CSS escondendo)
             // container 4:5 no mobile / 12:5 no desktop (max 720px): object-cover apara a
             // beirada e o objectPosition (ponto focal) decide o que fica no corte.
             return (
                 <div className="aspect-[4/5] w-full md:aspect-[12/5]">
                     <picture className="block h-full w-full">
-                        <source media="(min-width: 768px)" srcSet={desktopSrc} />
+                        <source
+                            media="(min-width: 768px)"
+                            srcSet={desk.srcSet ?? desk.src}
+                            sizes={desk.sizes}
+                        />
                         <img
-                            src={mobileSrc}
+                            src={mob.src}
+                            srcSet={mob.srcSet}
+                            sizes={mob.sizes}
                             alt={slide.alt}
                             className="h-full w-full object-cover"
                             style={{ objectPosition: slide.focal || "center" }}
@@ -162,7 +172,7 @@ export function HeroCarousel({ slides }: { slides: Slide[] }) {
                 <div className="aspect-[4/5] w-full md:aspect-[12/5]">
                     {slide.poster ? (
                         <img
-                            src={slide.poster}
+                            {...bannerOtimizado(slide.poster, "100vw")}
                             alt=""
                             className="h-full w-full object-cover"
                             style={{ objectPosition: slide.focal || "center" }}

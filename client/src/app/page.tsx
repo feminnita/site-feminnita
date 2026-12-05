@@ -8,6 +8,7 @@ import { getHomeBanners } from "../services/bannersService";
 import { fetchProducts } from "../services/productsService";
 import type { StoreProduct } from "../types/product/products";
 import Link from "next/link";
+import { bannerOtimizado } from "../utils/bannerOtimizado";
 import {
   JsonLd,
   organizationSchema,
@@ -70,6 +71,10 @@ export default async function Home() {
   }, 0);
   const outletOffPct = Math.round(outletMaxOff * 100);
 
+  const bannerInterDesk = intermediateBanner
+    ? bannerOtimizado(intermediateBanner.src, "100vw")
+    : null;
+
   return (
     <div className="min-h-screen">
       {/* Quem e a marca e como buscar nela. A pagina de produto ja se identificava;
@@ -103,10 +108,15 @@ export default async function Home() {
             <picture>
               <source
                 media="(min-width: 768px)"
-                srcSet={intermediateBanner.src}
+                srcSet={bannerInterDesk?.srcSet ?? bannerInterDesk?.src}
+                sizes={bannerInterDesk?.sizes}
               />
               <img
-                src={intermediateBanner.srcMobile || intermediateBanner.src}
+                {...bannerOtimizado(
+                  intermediateBanner.srcMobile || intermediateBanner.src,
+                  "100vw",
+                )}
+                loading="lazy"
                 alt={intermediateBanner.alt}
                 className="block h-auto w-full transition-transform duration-500 group-hover:scale-105"
               />
@@ -160,15 +170,28 @@ export default async function Home() {
               const isLastOdd =
                 imageGrid.images.length % 2 === 1 &&
                 i === imageGrid.images.length - 1;
+              // Desktop: 1 coluna por imagem (teto 6) -> fração da tela.
+              const desk = bannerOtimizado(
+                img.src,
+                `${Math.ceil(100 / Math.min(imageGrid.images.length, 6))}vw`,
+              );
               const cls = `group relative block aspect-[3/4] overflow-hidden ${
                 isLastOdd ? "col-span-2 md:col-span-1" : ""
               }`;
               const inner = (
                 <>
                   <picture>
-                    <source media="(min-width: 768px)" srcSet={img.src} />
+                    <source
+                      media="(min-width: 768px)"
+                      srcSet={desk.srcSet ?? desk.src}
+                      sizes={desk.sizes}
+                    />
                     <img
-                      src={img.srcMobile || img.src}
+                      {...bannerOtimizado(
+                        img.srcMobile || img.src,
+                        isLastOdd ? "100vw" : "50vw",
+                      )}
+                      loading="lazy"
                       alt={img.alt || img.title || ""}
                       className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
