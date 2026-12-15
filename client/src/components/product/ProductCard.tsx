@@ -270,24 +270,39 @@ export function ProductCard({
                         <ReposicaoTag compacta />
                     </div>
                 )}
-                {/* Varejo x atacado (30/11/2026): varejo em destaque, atacado embaixo. */}
-                <div className="flex flex-wrap items-baseline gap-x-2 pt-0.5">
-                    <p className="text-base font-semibold text-gray-900">
-                        R$ {precos.varejo.toFixed(2).replace(".", ",")}
-                    </p>
-                    {(onSale || precos.temVarejo) && product.price > precos.varejo && (
-                        <p className="text-sm text-gray-400 line-through">
-                            R$ {product.price.toFixed(2).replace(".", ",")}
+                {precos.temVarejo ? (
+                    /* 15/12 (Chris): atacado em cima, varejo embaixo, mesmo tamanho. */
+                    <div className="pt-0.5">
+                        <p className="whitespace-nowrap text-base font-semibold text-gray-900">
+                            Atacado <span className="text-red-600">{formatBRL(precos.atacado)}</span>
                         </p>
-                    )}
-                </div>
-                <p className="text-xs text-gray-500">
-                    R$ {pixFromPrice(precos.varejo).toFixed(2).replace(".", ",")} no PIX
-                </p>
-                <p className="text-xs text-gray-600">
-                    Atacado: <strong className="text-gray-900">{formatBRL(precos.atacado)}</strong>{" "}
-                    (compras a partir de {MIN_ORDER_LABEL})
-                </p>
+                        <p className="whitespace-nowrap text-base font-semibold text-gray-900">
+                            Varejo {formatBRL(precos.varejo)}
+                        </p>
+                        <p className="text-xs text-gray-500">
+                            {product.price > precos.varejo && (
+                                <span className="mr-1 text-gray-400 line-through">{formatBRL(product.price)}</span>
+                            )}
+                            Atacado a partir de {MIN_ORDER_LABEL}
+                        </p>
+                    </div>
+                ) : (
+                    <>
+                        <div className="flex flex-wrap items-baseline gap-x-2 pt-0.5">
+                            <p className="text-base font-semibold text-gray-900">
+                                R$ {precos.varejo.toFixed(2).replace(".", ",")}
+                            </p>
+                            {onSale && product.price > precos.varejo && (
+                                <p className="text-sm text-gray-400 line-through">
+                                    R$ {product.price.toFixed(2).replace(".", ",")}
+                                </p>
+                            )}
+                        </div>
+                        <p className="text-xs text-gray-500">
+                            R$ {pixFromPrice(precos.varejo).toFixed(2).replace(".", ",")} no PIX
+                        </p>
+                    </>
+                )}
 
                 {/* CTA persistente (mobile-first): grande, sempre visível ao toque. */}
                 <button

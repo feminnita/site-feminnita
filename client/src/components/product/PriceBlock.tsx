@@ -53,33 +53,53 @@ export function PriceBlock({
             {/* Etiqueta da promoção especial (22/11, Chris: "tipo isso onde fica o preço") */}
             {promo && <PromoTag selo={promo.selo} fim={promo.fim} pct={pct} />}
             {promo?.fim && <ContagemRegressiva fim={promo.fim} />}
-            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <span className="text-3xl font-bold sm:text-4xl">
-                    R$ {varejo.toFixed(2).replace(".", ",")}
-                </span>
-                {(onSale || temVarejo) && riscado && (
-                    <span className="text-lg text-gray-400 line-through">
-                        R$ {price.toFixed(2).replace(".", ",")}
+            {temVarejo ? (
+                /* 15/12 (Chris): "Atacado R$ Y" em cima e "Varejo R$ X" embaixo,
+                   letra maior e os dois do MESMO tamanho. */
+                <div className="grid grid-cols-[auto_auto] items-baseline justify-start gap-x-3">
+                    <span className="text-2xl font-bold sm:text-3xl">Atacado</span>
+                    <span className="text-2xl font-bold text-red-600 sm:text-3xl">{formatBRL(atacado)}</span>
+                    <span />
+                    <span className="mb-3 text-sm text-gray-600">
+                        compras a partir de {MIN_ORDER_LABEL} ·{" "}
+                        <span className="font-semibold text-green-600">{formatBRL(pixFromPrice(atacado))} no PIX</span>
                     </span>
-                )}
-                <span className="text-base font-semibold text-green-600 sm:text-lg">
-                    R$ {pixFromPrice(varejo).toFixed(2).replace(".", ",")} no
-                    PIX
-                </span>
-            </div>
-            <p className="mt-1 text-gray-600">
-                ou {installments}x de R$ {installmentValue.toFixed(2).replace(".", ",")}{" "}
-                sem juros
-            </p>
-            {/* A regra do atacado aparece aqui, junto do preco. Quem chega pelo
-                anuncio cai direto nesta pagina e so descobria os R$ 199 no
-                checkout: em 16-17/11, 2 das 3 clientes que desistiram no checkout
-                tinham R$ 19,99 e R$ 79,96 no carrinho. */}
-            <p className="mt-2 text-sm text-gray-600">
-                Atacado:{" "}
-                <strong className="text-[#000000]">{formatBRL(atacado)}</strong>{" "}
-                (compras a partir de {MIN_ORDER_LABEL})
-            </p>
+
+                    <span className="text-2xl font-bold sm:text-3xl">Varejo</span>
+                    <span className="text-2xl font-bold sm:text-3xl">
+                        {formatBRL(varejo)}
+                        {riscado && (
+                            <span className="ml-3 text-lg font-normal text-gray-400 line-through">{formatBRL(price)}</span>
+                        )}
+                    </span>
+                    <span />
+                    <span className="text-sm text-gray-600">
+                        <span className="font-semibold text-green-600">{formatBRL(pixFromPrice(varejo))} no PIX</span>{" "}
+                        · ou {installments}x de {formatBRL(installmentValue)} sem juros
+                    </span>
+                </div>
+            ) : (
+                <>
+                    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                        <span className="text-3xl font-bold sm:text-4xl">
+                            R$ {varejo.toFixed(2).replace(".", ",")}
+                        </span>
+                        {onSale && riscado && (
+                            <span className="text-lg text-gray-400 line-through">
+                                R$ {price.toFixed(2).replace(".", ",")}
+                            </span>
+                        )}
+                        <span className="text-base font-semibold text-green-600 sm:text-lg">
+                            R$ {pixFromPrice(varejo).toFixed(2).replace(".", ",")} no
+                            PIX
+                        </span>
+                    </div>
+                    <p className="mt-1 text-gray-600">
+                        ou {installments}x de R$ {installmentValue.toFixed(2).replace(".", ",")}{" "}
+                        sem juros
+                    </p>
+                </>
+            )}
         </div>
     );
 }
