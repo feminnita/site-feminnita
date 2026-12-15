@@ -18,6 +18,9 @@ export type StoreProduct = {
     salePrice: number | null;
     saleStart: string | null;
     saleEnd: string | null;
+    // Preco de varejo cadastrado (products.retail_price), cru: null = sem varejo,
+    // a loja usa o atacado. O front decide o que mostrar com a mesma regra do checkout.
+    retailPrice: number | null;
     // Etiqueta da promoção especial (Black Friday, lançamento...) — só vem enquanto está no ar.
     promo: { selo: string; fim: string | null } | null;
     // "Chegou reposição": só vem enquanto vale (7 dias a partir do clique no painel).

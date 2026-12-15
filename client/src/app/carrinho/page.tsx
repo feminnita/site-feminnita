@@ -9,6 +9,7 @@ import { PromoTag } from "../../components/product/PriceBlock";
 import { ReposicaoTag } from "../../components/product/ReposicaoTag";
 import { effectivePrice } from "../../utils/pricing";
 import { isSelected } from "../../utils/cart";
+import { priceMode, unitPriceIn } from "../../utils/varejoAtacado";
 import { PIX_DISCOUNT_RATE } from "../../utils/pricing";
 import { MinOrderStatus } from "../../components/common/MinOrderBar";
 import { CartFrete } from "../../components/cart/CartFrete";
@@ -28,7 +29,12 @@ export default function CartPage() {
         setAllSelected,
         selectedCount,
         selectedSubtotal,
+        selectedItems,
+        selectedWholesaleSubtotal,
     } = useCart();
+
+    // Varejo x atacado pelas peças MARCADAS (são elas que vão para o pedido).
+    const modo = priceMode(selectedItems);
 
     const [stockMap, setStockMap] = useState<Record<string, SkuStock[]>>({});
 
@@ -222,7 +228,12 @@ export default function CartPage() {
                                             {item.selectedSize ? ` · Tam: ${item.selectedSize}` : ""}
                                         </p>
                                         <p className="font-semibold">
-                                            R$ {item.price.toFixed(2).replace(".", ",")}
+                                            R$ {unitPriceIn(item, modo).toFixed(2).replace(".", ",")}
+                                            {modo === "varejo" && unitPriceIn(item, "varejo") > item.price && (
+                                                <span className="ml-2 text-xs font-normal text-gray-500">
+                                                    Atacado: R$ {item.price.toFixed(2).replace(".", ",")}
+                                                </span>
+                                            )}
                                         </p>
                                         {(() => {
                                             const prod = porId.get(item.id);
@@ -273,7 +284,7 @@ export default function CartPage() {
 
                                         <p className="font-semibold">
                                             R${" "}
-                                            {(item.price * item.quantity).toFixed(2).replace(".", ",")}
+                                            {(unitPriceIn(item, modo) * item.quantity).toFixed(2).replace(".", ",")}
                                         </p>
                                     </div>
                                 </div>
@@ -300,15 +311,18 @@ export default function CartPage() {
                         <div className="sticky top-4 space-y-4 rounded-lg border bg-white p-6">
                             <h2 className="text-xl font-medium">Resumo do Pedido</h2>
 
-                            {/* Mesmo contador de pedido mínimo (R$ 199) da barra da vitrine,
+                            {/* Mesmo contador de atacado (R$ 199) da barra da vitrine,
                                 aqui sobre o valor SELECIONADO (o que vai pro checkout). */}
-                            <MinOrderStatus subtotal={selectedSubtotal} />
+                            {selectedCount > 0 && (
+                                <MinOrderStatus wholesaleSubtotal={selectedWholesaleSubtotal} />
+                            )}
 
                             <div className="space-y-2 text-sm">
                                 <div className="flex justify-between">
                                     <span>
                                         Subtotal ({selectedCount}{" "}
-                                        {selectedCount === 1 ? "item" : "itens"})
+                                        {selectedCount === 1 ? "item" : "itens"}
+                                        {selectedCount > 0 && ` · ${modo === "atacado" ? "atacado" : "varejo"}`})
                                     </span>
                                     <span>R$ {selectedSubtotal.toFixed(2).replace(".", ",")}</span>
                                 </div>

@@ -50,9 +50,10 @@ import {
     Truck,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { MIN_ORDER, formatBRL } from "../../lib/minOrder";
+import { MinOrderStatus } from "../../components/common/MinOrderBar";
+import { applyPriceMode, priceMode } from "../../utils/varejoAtacado";
 import { MAX_PARCELAS, TEXTO_PARCELAMENTO } from "../../lib/parcelamento";
 
 type AppliedCoupon = { code: string; discount: number };
@@ -156,7 +157,12 @@ export default function CheckoutPage() {
     const router = useRouter();
 
     const { customer, loading: authLoading } = useAuth();
-    const { selectedItems, ready, removeSelected, deselectVariants } = useCart();
+    const { selectedItems, ready, removeSelected, deselectVariants, selectedWholesaleSubtotal } = useCart();
+    // Peças no preço do modo (varejo ou atacado) — a mesma conta do servidor.
+    // Só para MOSTRAR e para os eventos; o pedido vai com selectedItems e o
+    // servidor reprecifica.
+    const pricedItems = useMemo(() => applyPriceMode(selectedItems), [selectedItems]);
+    const modo = priceMode(selectedItems);
     const { lookup, loading: cepLoading } = useCep();
     const { lookup: lookupCnpj, loading: cnpjLoading } = useCnpj();
 
@@ -248,13 +254,13 @@ export default function CheckoutPage() {
 
         if (!beginTracked.current) {
             beginTracked.current = true;
-            const subtotal = selectedItems.reduce(
+            const subtotal = pricedItems.reduce(
                 (sum, item) => sum + item.price * item.quantity,
                 0,
             );
-            trackBeginCheckout(selectedItems, subtotal);
+            trackBeginCheckout(pricedItems, subtotal);
         }
-    }, [authLoading, ready, customer, selectedItems, router, isProcessing]);
+    }, [authLoading, ready, customer, selectedItems, pricedItems, router, isProcessing]);
 
 
     // 02/12: CEP calculado no carrinho chega preenchido (e com rua/cidade pelo ViaCEP).
@@ -310,11 +316,9 @@ export default function CheckoutPage() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [authLoading, customer]);
 
-    const subtotal = selectedItems.reduce(
-        (sum, item) => sum + item.price * item.quantity,
-        0,
-    );
-    const abaixoDoMinimo = ready && subtotal > 0 && subtotal < MIN_ORDER;
+    // Em centavos, como o servidor (calculateSubtotalCents).
+    const subtotal =
+        pricedItems.reduce((sum, item) => sum + Math.round(item.price * 100) * item.quantity, 0) / 100;
     const shippingCost = selectedShipping?.price || 0;
     // Em centavos, igual ao servidor (calculatePixDiscountCents). Em reais, 10
     // pecas de R$ 19,99 somam 199,8999... e o desconto saia R$ 9,99 na tela
@@ -345,7 +349,7 @@ export default function CheckoutPage() {
             const padrao = options.find((o) => !o.pickup) ?? options[0];
             if (padrao) {
                 setSelectedShipping(padrao);
-                trackAddShippingInfo(selectedItems, subtotal, padrao.name);
+                trackAddShippingInfo(pricedItems, subtotal, padrao.name);
             }
         } catch {
             setShippingOptions([]);
@@ -539,7 +543,7 @@ export default function CheckoutPage() {
     const selectPayment = (method: "pix" | "boleto" | "card") => {
         setPaymentMethod(method);
         trackAddPaymentInfo(
-            selectedItems,
+            pricedItems,
             total,
             method === "pix" ? "PIX" : method === "card" ? "Cartão de Crédito" : "Boleto",
         );
@@ -606,14 +610,8 @@ export default function CheckoutPage() {
             }
         }
 
-        // O minimo tambem e conferido no servidor — e la que a regra vale de
-        // verdade. Aqui e so para a cliente saber ANTES de preencher tudo.
-        if (subtotal < MIN_ORDER) {
-            avisarErro(
-                `O pedido mínimo é de ${formatBRL(MIN_ORDER)}. Faltam ${formatBRL(MIN_ORDER - subtotal)}.`,
-            );
-            return;
-        }
+        // Sem pedido minimo desde 30/11/2026: abaixo de R$ 199 (no atacado) o
+        // pedido sai no varejo.
         if (!selectedShipping) {
             avisarErro("Selecione uma opção de frete.");
             return;
@@ -939,19 +937,22 @@ export default function CheckoutPage() {
                  * o pedido não alcançava o mínimo. Quem passa por isso não
                  * volta para completar o carrinho — fecha a aba.
                  */}
-                {ready && subtotal > 0 && subtotal < MIN_ORDER && (
-                    <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-                        <div className="flex items-start gap-2">
-                            <AlertCircle size={16} className="mt-0.5 shrink-0" />
-                            <p>
-                                Este é um atacado: o pedido mínimo é{" "}
-                                <strong>{formatBRL(MIN_ORDER)}</strong>. Faltam{" "}
-                                <strong>{formatBRL(MIN_ORDER - subtotal)}</strong> para fechar.{" "}
-                                <Link href="/carrinho" className="font-semibold underline">
-                                    Voltar ao carrinho e adicionar peças
-                                </Link>
-                            </p>
-                        </div>
+                {/* Desde 30/11/2026 não há mais mínimo: abaixo de R$ 199 (somando
+                    pelo atacado) o pedido sai no VAREJO. Avisar na entrada continua
+                    valendo — agora para dizer o modo e quanto falta para o atacado. */}
+                {ready && subtotal > 0 && (
+                    <div
+                        className={`mb-6 rounded-xl border p-4 text-sm ${modo === "atacado"
+                            ? "border-green-200 bg-green-50"
+                            : "border-amber-200 bg-amber-50 text-amber-900"
+                            }`}
+                    >
+                        <MinOrderStatus wholesaleSubtotal={selectedWholesaleSubtotal} />
+                        {modo === "varejo" && (
+                            <Link href="/carrinho" className="mt-2 inline-block font-semibold underline">
+                                Voltar ao carrinho e adicionar peças
+                            </Link>
+                        )}
                     </div>
                 )}
 
@@ -976,7 +977,7 @@ export default function CheckoutPage() {
                     {summaryOpen && (
                         <div className="border-t px-4 pb-4 text-sm">
                             <div className="divide-y">
-                                {selectedItems.map((item, i) => (
+                                {pricedItems.map((item, i) => (
                                     <div key={i} className="flex justify-between py-2">
                                         <span className="text-gray-700">
                                             {item.quantity}× {item.name}
@@ -1484,7 +1485,7 @@ export default function CheckoutPage() {
                             <div className="sticky top-4 space-y-4 rounded-xl border bg-white p-5">
                                 <h2 className="font-semibold">Resumo</h2>
                                 <div className="max-h-52 space-y-2 divide-y overflow-y-auto text-sm">
-                                    {selectedItems.map((item, i) => (
+                                    {pricedItems.map((item, i) => (
                                         <div key={i} className="flex justify-between pt-2">
                                             <span className="truncate pr-2 text-gray-700">
                                                 {item.quantity}× {item.name}
@@ -1516,7 +1517,7 @@ export default function CheckoutPage() {
 
                                 <div className="space-y-2 border-t pt-3 text-sm">
                                     <div className="flex justify-between text-gray-600">
-                                        <span>Subtotal</span>
+                                        <span>Subtotal ({modo === "atacado" ? "preço de atacado" : "preço de varejo"})</span>
                                         <span>
                                             R${" "}
                                             {subtotal.toLocaleString("pt-BR", {
@@ -1567,34 +1568,21 @@ export default function CheckoutPage() {
                                     </div>
                                 </div>
 
-                                {/* Abaixo do minimo o botao NAO fica mais desligado: a cliente preenchia o
-                                    cadastro inteiro, tocava em Finalizar, nada acontecia e ela saia
-                                    (gravacao do Clarity de 16/11, 1 regata no carrinho). Agora o botao
-                                    diz quanto falta e leva de volta a loja. */}
-                                {abaixoDoMinimo ? (
-                                    <Link
-                                        href="/"
-                                        className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#000000] px-3 py-4 text-center font-semibold text-white transition-colors hover:bg-[#262626]"
-                                    >
-                                        Faltam {formatBRL(MIN_ORDER - subtotal)} para o mínimo · Adicionar peças
-                                    </Link>
-                                ) : (
-                                    <button
-                                        type="submit"
-                                        disabled={isProcessing}
-                                        className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#000000] py-4 font-semibold text-white transition-colors hover:bg-[#262626] disabled:opacity-50"
-                                    >
-                                        {isProcessing ? (
-                                            <>
-                                                <Loader2 size={18} className="animate-spin" /> Processando...
-                                            </>
-                                        ) : (
-                                            <>
-                                                <Lock size={15} /> Finalizar Pedido
-                                            </>
-                                        )}
-                                    </button>
-                                )}
+                                <button
+                                    type="submit"
+                                    disabled={isProcessing}
+                                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#000000] py-4 font-semibold text-white transition-colors hover:bg-[#262626] disabled:opacity-50"
+                                >
+                                    {isProcessing ? (
+                                        <>
+                                            <Loader2 size={18} className="animate-spin" /> Processando...
+                                        </>
+                                    ) : (
+                                        <>
+                                            <Lock size={15} /> Finalizar Pedido
+                                        </>
+                                    )}
+                                </button>
 
                                 <p className="flex items-center justify-center gap-1 text-center text-xs text-gray-400">
                                     <Lock size={10} /> Pagamento 100% seguro e criptografado
@@ -1608,32 +1596,23 @@ export default function CheckoutPage() {
                         className="fixed bottom-0 left-0 right-0 z-40 border-t bg-white p-4 shadow-lg lg:hidden"
                         style={{ paddingBottom: "calc(1rem + env(safe-area-inset-bottom))" }}
                     >
-                        {abaixoDoMinimo ? (
-                            <Link
-                                href="/"
-                                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#000000] px-3 py-4 text-center font-semibold text-white transition-transform active:scale-[0.98]"
-                            >
-                                Faltam {formatBRL(MIN_ORDER - subtotal)} para o mínimo · Adicionar peças
-                            </Link>
-                        ) : (
-                            <button
-                                type="submit"
-                                disabled={isProcessing}
-                                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#000000] py-4 font-semibold text-white transition-transform active:scale-[0.98] disabled:opacity-50"
-                            >
-                                {isProcessing ? (
-                                    <>
-                                        <Loader2 size={18} className="animate-spin" /> Processando...
-                                    </>
-                                ) : (
-                                    <>
-                                        <Lock size={15} /> Finalizar — R${" "}
-                                        {total.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
-                                    </>
-                                )}
-                            </button>
-                        )}
-                        {!selectedShipping && !abaixoDoMinimo && (
+                        <button
+                            type="submit"
+                            disabled={isProcessing}
+                            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#000000] py-4 font-semibold text-white transition-transform active:scale-[0.98] disabled:opacity-50"
+                        >
+                            {isProcessing ? (
+                                <>
+                                    <Loader2 size={18} className="animate-spin" /> Processando...
+                                </>
+                            ) : (
+                                <>
+                                    <Lock size={15} /> Finalizar — R${" "}
+                                    {total.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
+                                </>
+                            )}
+                        </button>
+                        {!selectedShipping && (
                             <p className="mt-1 text-center text-xs text-amber-600">
                                 Digite o CEP para calcular o frete
                             </p>

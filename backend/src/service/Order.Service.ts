@@ -7,6 +7,7 @@ import * as AdminOrderService from '../service/OrderLifecycle.Service';
 import * as ResaleTermService from '../service/ResaleTerm.Service';
 import * as AffiliateRepository from '../repository/Affiliate.Repository';
 import * as SiteSettingsRepository from '../repository/SiteSettings.Repository';
+import * as ProductRepository from '../repository/Product.Repository';
 import * as AddressesRepository from '../repository/Addresses.Repository';
 import * as AuthRepository from '../repository/Auth.Repository';
 import * as CupomDoCarrinho from '../domain/CupomDoCarrinho';
@@ -76,7 +77,10 @@ export async function createOrder(input: CreateOrderInput) {
     input.installments = Math.min(MAX_PARCELAS, Math.max(1, Math.trunc(Number(input.installments)) || 1));
 
     const productIds = input.items.map((item) => item.productId);
-    const dbProducts = await OrderRepository.findProductsByIds(productIds);
+    const [dbProducts, retailById] = await Promise.all([
+        OrderRepository.findProductsByIds(productIds),
+        ProductRepository.findRetailPrices(productIds),
+    ]);
     const productById = new Map(dbProducts.map((p) => [p.id, p]));
 
     const resolvedItems = [];
@@ -109,7 +113,6 @@ export async function createOrder(input: CreateOrderInput) {
             continue;
         }
 
-        const unitPriceCents = OrderDomain.resolveUnitPriceCents(product);
         resolvedItems.push({
             productId: item.productId,
             skuId,
@@ -118,29 +121,31 @@ export async function createOrder(input: CreateOrderInput) {
             color: item.color ?? null,
             size: item.size,
             quantity: item.quantity,
-            unitPriceCents,
-            totalPriceCents: unitPriceCents * item.quantity,
+            wholesaleUnitCents: OrderDomain.resolveUnitPriceCents(product),
+            retailUnitCents: OrderDomain.resolveRetailUnitPriceCents({
+                ...product,
+                retailPrice: retailById.get(item.productId) ?? null,
+            }),
         });
     }
     if (esgotados.length > 0) {
         throw new Error(`OUT_OF_STOCK: ${JSON.stringify(esgotados)}`);
     }
 
-    const subtotalCents = OrderDomain.calculateSubtotalCents(resolvedItems);
-
-    // Pedido minimo do atacado, conferido AQUI.
+    // Varejo x atacado, decidido AQUI (o servidor e quem ninguem contorna).
     //
-    // Ate agora o minimo existia so na tela: uma barra de progresso que
-    // informava e nao impedia nada. Nem o checkout olhava para ela. Na pratica
-    // qualquer pessoa fechava um pedido de R$ 30 no atacado — e a obrigacao de
-    // enviar era da loja.
-    //
-    // Regra de negocio que so mora na tela nao e regra: e sugestao. Quem decide
-    // e o servidor, porque e ele que ninguem consegue contornar.
+    // O pedido minimo de R$ 199 deixou de bloquear: abaixo dele a cliente
+    // compra no VAREJO (30/11/2026, Chris). O mesmo numero (site_settings
+    // min_order) agora decide o preco: soma do carrinho pelo preco de atacado
+    // >= minimo => tudo no atacado; abaixo => tudo no varejo.
     const minimoCents = OrderDomain.toCents(await pedidoMinimo());
-    if (subtotalCents < minimoCents) {
-        throw new Error(`MIN_ORDER_NOT_REACHED:${OrderDomain.fromCents(minimoCents)}`);
-    }
+    const precificado = OrderDomain.priceCartLines(resolvedItems, minimoCents);
+    const pricedItems = precificado.lines.map((item) => ({
+        ...item,
+        totalPriceCents: item.unitPriceCents * item.quantity,
+    }));
+
+    const subtotalCents = OrderDomain.calculateSubtotalCents(pricedItems);
 
     let coupon = null;
     let couponDiscountCents = 0;
@@ -258,13 +263,15 @@ export async function createOrder(input: CreateOrderInput) {
     if (!customer) throw new Error('CUSTOMER_NOT_FOUND');
     if (!customer.cpf) throw new Error('CPF_REQUIRED');
 
-    // Gate de revenda só vale com termo ATIVO (content não-vazio). Desligado, o
-    // pedido sai normal e carimba resale_term_version = null.
+    // Gate de revenda só vale com termo ATIVO (content não-vazio) e, desde
+    // 15/12/2026, só no ATACADO: compra no varejo não pede o termo e carimba
+    // resale_term_version = null.
     const resaleTerm = await ResaleTermService.getCurrentResaleTerm();
-    if (resaleTerm.active && customer.resaleTermVersion !== resaleTerm.version) {
+    const exigeTermo = OrderDomain.exigeTermoDeRevenda(resaleTerm.active, precificado.mode);
+    if (exigeTermo && customer.resaleTermVersion !== resaleTerm.version) {
         throw new Error(`RESALE_TERM_REACCEPT_REQUIRED:${resaleTerm.version}`);
     }
-    const orderResaleTermVersion = resaleTerm.active ? resaleTerm.version : null;
+    const orderResaleTermVersion = exigeTermo ? resaleTerm.version : null;
 
     const address = input.shippingAddress as Record<string, unknown>;
     const shippingAddress = {
@@ -296,7 +303,7 @@ export async function createOrder(input: CreateOrderInput) {
             ...limitarOrigem(input.origem),
             ...afiliada,
         },
-        resolvedItems.map((item) => ({
+        pricedItems.map((item) => ({
             productId: item.productId,
             skuId: item.skuId,
             productName: item.productName,
@@ -408,12 +415,13 @@ export async function createOrder(input: CreateOrderInput) {
  * inteiro para quem compra sem conta.
  */
 /**
- * Quanto a loja exige por pedido.
+ * A partir de quanto (somando pelo preco de atacado) o pedido sai no atacado.
+ * Abaixo disso sai no varejo — nao bloqueia mais (30/11/2026).
  *
  * Le de site_settings.min_order quando existir, para a Chris poder mudar sem
  * deploy; cai em 199 se nao existir — o mesmo numero que a vitrine anuncia.
  */
-async function pedidoMinimo(): Promise<number> {
+export async function pedidoMinimo(): Promise<number> {
     const row = await SiteSettingsRepository.findByKey('min_order');
     const valor = Number((row?.value as { valor?: unknown })?.valor);
     return Number.isFinite(valor) && valor > 0 ? valor : 199;

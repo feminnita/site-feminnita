@@ -1,4 +1,4 @@
-import { effectivePrice } from "../../utils/pricing";
+import { productPrices } from "../../utils/varejoAtacado";
 
 type Props = { data: Record<string, unknown> };
 
@@ -43,15 +43,13 @@ export function productSchema(product: {
     salePrice?: number | null;
     saleStart?: string | null;
     saleEnd?: string | null;
+    retailPrice?: number | null;
     sizes: string[];
     inStock?: boolean;
 }) {
-    const preco = effectivePrice(
-        product.price,
-        product.salePrice,
-        product.saleStart,
-        product.saleEnd,
-    );
+    // Varejo x atacado (30/11/2026): o preco declarado e o de VAREJO — e o que
+    // paga quem compra 1 peca, e e o que fica em destaque na pagina.
+    const preco = productPrices(product).varejo;
 
     return {
         "@context": "https://schema.org",
@@ -98,7 +96,7 @@ export function organizationSchema(base: string) {
         url: base,
         logo: `${base}/favicon-512.png`,
         description:
-            "Pijamas e moda íntima feminina no atacado, direto da fábrica. Pedido mínimo R$ 199.",
+            "Pijamas e moda íntima feminina, direto da fábrica. Compre a partir de 1 peça. Acima de R$ 199, preço de atacado.",
         contactPoint: {
             "@type": "ContactPoint",
             telephone: "+5522992810707",

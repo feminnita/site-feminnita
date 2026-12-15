@@ -27,35 +27,55 @@ export function useMinOrderVisible(): boolean {
 
 // Contador reutilizável (texto + barra de progresso). Sem botão — o botão de
 // finalizar fica a cargo de quem usa (a MinOrderBar ou a própria página do carrinho).
+//
+// Varejo x atacado (30/11/2026): R$ 199 deixou de ser pedido mínimo e virou a
+// porta do preço de atacado. A conta é pela soma no preço de ATACADO (a mesma
+// que o servidor usa) e atualiza a cada peça posta, tirada ou com quantidade
+// mudada, porque lê direto do carrinho.
 export function MinOrderStatus({
-    subtotal,
+    wholesaleSubtotal,
     className = "",
+    compacto = false,
 }: {
-    subtotal: number;
+    wholesaleSubtotal: number;
     className?: string;
+    /** Barra do rodapé no celular: sem espaço para a conta inteira. */
+    compacto?: boolean;
 }) {
-    const reached = subtotal >= MIN_ORDER;
-    const remaining = Math.max(0, MIN_ORDER - subtotal);
-    const pct = Math.min(100, Math.round((subtotal / MIN_ORDER) * 100));
+    const reached = Math.round(wholesaleSubtotal * 100) >= Math.round(MIN_ORDER * 100);
+    const remaining = Math.max(0, Math.round((MIN_ORDER - wholesaleSubtotal) * 100) / 100);
+    const pct = Math.min(100, Math.round((wholesaleSubtotal / MIN_ORDER) * 100));
 
     return (
-        <div className={className}>
+        <div className={className} aria-live="polite">
             {reached ? (
                 <p className="text-sm leading-snug">
                     <span className="font-semibold text-green-700">
-                        Pedido mínimo atingido
+                        ✔ Você está pagando preço de atacado
                     </span>
-                    <span className="text-gray-500"> · {formatBRL(subtotal)}</span>
                 </p>
             ) : (
                 <p className="text-sm leading-snug text-gray-700">
-                    <span className="font-medium">Seu pedido: {formatBRL(subtotal)}</span>
+                    {/* 15/12 (Chris): mostrar a conta. Os R$ 199 são medidos no
+                        preço de ATACADO, que é menor que o total de varejo do
+                        carrinho; sem mostrar esse valor o "faltam" parecia errado. */}
+                    <span className="font-medium">
+                        <span className="hidden sm:inline">Preço de varejo</span>
+                        <span className="sm:hidden">Varejo</span>
+                    </span>
                     <span className="text-gray-600">
+                        <span className={compacto ? "hidden sm:inline" : undefined}>
+                            {" "}· no atacado seu pedido dá{" "}
+                            <span className="font-semibold text-[#000000]">
+                                {formatBRL(wholesaleSubtotal)}
+                            </span>{" "}
+                            de {formatBRL(MIN_ORDER)}
+                        </span>
                         {" "}· faltam{" "}
                         <span className="font-semibold text-[#000000]">
                             {formatBRL(remaining)}
-                        </span>{" "}
-                        para o mínimo de {formatBRL(MIN_ORDER)}
+                        </span>
+                        {compacto && <span className="sm:hidden"> para o atacado</span>}
                     </span>
                 </p>
             )}
@@ -75,7 +95,7 @@ export function MinOrderStatus({
 // No desktop usa position:sticky para reservar seu próprio espaço no fluxo; o
 // Header ganha md:top-12 quando o carrinho tem itens para empilhar logo abaixo.
 export function MinOrderBar() {
-    const { subtotal } = useCart();
+    const { wholesaleSubtotal } = useCart();
     const visible = useMinOrderVisible();
     const ref = useRef<HTMLDivElement>(null);
 
@@ -98,21 +118,18 @@ export function MinOrderBar() {
 
     if (!visible) return null;
 
-    const reached = subtotal >= MIN_ORDER;
-
     return (
         <div ref={ref} className="fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 bg-white shadow-[0_-2px_10px_rgba(0,0,0,0.08)] md:sticky md:top-0 md:bottom-auto md:h-12 md:border-b md:border-t-0 md:shadow-sm">
             <div className="container mx-auto flex items-center justify-between gap-3 px-4 py-2.5 md:h-full md:py-0">
-                <MinOrderStatus subtotal={subtotal} className="min-w-0 flex-1" />
+                <MinOrderStatus wholesaleSubtotal={wholesaleSubtotal} className="min-w-0 flex-1" compacto />
 
-                {reached && (
-                    <Link
-                        href="/carrinho"
-                        className="shrink-0 rounded-lg bg-[#000000] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#262626] active:scale-95"
-                    >
-                        Finalizar pedido
-                    </Link>
-                )}
+                {/* Sem pedido mínimo: no varejo também dá para fechar. */}
+                <Link
+                    href="/carrinho"
+                    className="shrink-0 rounded-lg bg-[#000000] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#262626] active:scale-95"
+                >
+                    Finalizar pedido
+                </Link>
             </div>
         </div>
     );

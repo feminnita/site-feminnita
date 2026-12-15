@@ -38,8 +38,8 @@ const links = [
 
 const faq = [
   {
-    q: "Qual é o pedido mínimo?",
-    a: "O pedido mínimo é de R$ 199, por se tratar de venda no atacado para revenda.",
+    q: "Tem pedido mínimo?",
+    a: "Não: você compra a partir de 1 peça. Abaixo de R$ 199 vale o preço de varejo e o frete é pago; de R$ 199 para cima, somando as peças pelo preço de atacado, todas as peças do pedido saem no preço de atacado.",
   },
   {
     q: "Quais formas de pagamento vocês aceitam?",
@@ -51,7 +51,7 @@ const faq = [
   },
   {
     q: "Posso trocar ou devolver por arrependimento?",
-    a: "Não. A venda é no atacado, então não há direito de arrependimento. A troca é aceita apenas em caso de divergência de pedido ou defeito de fabricação.",
+    a: "Depende do tipo de compra. Compras no varejo (abaixo de R$ 199): você tem 7 dias, a partir do recebimento, para desistir da compra, conforme o Código de Defesa do Consumidor (art. 49); a peça deve voltar sem uso e com a etiqueta. Compras no atacado (a partir de R$ 199, para revenda): não há direito de arrependimento, porque a compra é para revenda e não para uso próprio; a troca é aceita apenas em caso de divergência de pedido ou defeito de fabricação.",
   },
 ];
 

@@ -8,6 +8,9 @@ export const storeCartRoutes = Router();
 // cliente SEM conta. Atras da trava ela levaria 401, e o carrinho dela
 // continuaria invisivel — que e o problema que esta rota existe para resolver.
 storeCartRoutes.post('/visitante', CartController.guardarDeVisitante);
+// Tambem antes da trava: o carrinho de visitante (no navegador) precisa do
+// preco atual de atacado e de varejo para a tela bater com o que o pedido cobra.
+storeCartRoutes.post('/precos', CartController.precos);
 
 storeCartRoutes.use(requireCustomerAuth);
 

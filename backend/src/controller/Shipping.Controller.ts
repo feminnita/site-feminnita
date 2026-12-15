@@ -1,6 +1,9 @@
 import { Request, Response } from 'express';
 import * as OrdeRepository from '../repository/Order.Repository';
 import * as SiteSettingsRepository from '../repository/SiteSettings.Repository';
+import * as ProductRepository from '../repository/Product.Repository';
+import * as OrderDomain from '../domain/Order.Domain';
+import { pedidoMinimo } from '../service/Order.Service';
 import * as MelhorEnvio from '../integrations/melhorEnvio/Service';
 import type { ShippingConfig } from '../types/shipping';
 
@@ -16,18 +19,37 @@ export async function quote(req: Request, res: Response) {
             });
         }
 
-        const products = await OrdeRepository.findProductsByIds(items.map((i) => i.productId));
+        const productIds = items.map((i) => i.productId);
+        const [products, retailById, minimo] = await Promise.all([
+            OrdeRepository.findProductsByIds(productIds),
+            ProductRepository.findRetailPrices(productIds),
+            pedidoMinimo(),
+        ]);
 
         const productById = new Map(products.map((p) => [p.id, p]));
 
-        let subtotal = 0;
+        // Varejo x atacado: o MESMO calculo do fechamento do pedido
+        // (Order.Service). O subtotal segurado tem de ser o que vai ser cobrado,
+        // senao o frete muda entre esta tela e o pedido.
+        const precificado = OrderDomain.priceCartLines(
+            items.map((item) => {
+                const product = productById.get(item.productId);
+                if (!product) throw new Error(`Product_NOT_FOUND: ${item.productId}`);
+                return {
+                    quantity: item.quantity,
+                    wholesaleUnitCents: OrderDomain.resolveUnitPriceCents(product),
+                    retailUnitCents: OrderDomain.resolveRetailUnitPriceCents({
+                        ...product,
+                        retailPrice: retailById.get(item.productId) ?? null,
+                    }),
+                };
+            }),
+            OrderDomain.toCents(minimo),
+        );
+        const subtotal = OrderDomain.calculateSubtotalCents(precificado.lines) / 100;
 
         const quotable = items.map((item) => {
-            const product = productById.get(item.productId);
-
-            if (!product) throw new Error(`Product_NOT_FOUND: ${item.productId}`);
-
-            subtotal += Number(product.salePrice ?? product.basePrice) * item.quantity;
+            const product = productById.get(item.productId)!;
 
             return {
                 weightKg: product.weightKg,
@@ -65,8 +87,10 @@ export async function quote(req: Request, res: Response) {
             }));
         }
 
+        // Frete gratis (quando configurado) e so do ATACADO: varejo sempre paga
+        // frete (30/11/2026, Chris). No atacado a regra segue como era.
         const threshold = Number(config.freeShippingThreshold) || 0;
-        if (threshold > 0 && subtotal >= threshold && options.length > 0) {
+        if (precificado.mode === 'atacado' && threshold > 0 && subtotal >= threshold && options.length > 0) {
             const cheapest = options.reduce(
                 (best, o, i) => (Number(o.price) < Number(options[best].price) ? i : best),
                 0,

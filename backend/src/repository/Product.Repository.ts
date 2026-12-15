@@ -123,6 +123,33 @@ export async function findCategorySlugsByProductId(productId: string): Promise<s
     return (result.rows as Array<{ slug: string }>).map((r) => r.slug).filter(Boolean);
 }
 
+// ---------------------------------------------------------------------------
+// Preco de varejo (coluna products.retail_price)
+//
+// A coluna NAO esta no schema do drizzle de proposito (mesmo motivo do
+// cancel_reason em Order.Repository): o drizzle lista todas as colunas do
+// schema em todo select de products; se o codigo subisse antes da migracao,
+// a vitrine e o checkout parariam. Lida por SQL direto, sem a coluna o pior
+// caso e "nenhum produto tem varejo" — e a loja cobra o atacado como hoje.
+// Migracao: backend/scripts/0029_preco_de_varejo.sql
+// ---------------------------------------------------------------------------
+
+/** productId -> retail_price (texto numerico, como o drizzle devolve numeric). Nunca lanca. */
+export async function findRetailPrices(productIds: string[]): Promise<Map<string, string | null>> {
+    const precos = new Map<string, string | null>();
+    if (productIds.length === 0) return precos;
+    try {
+        const ids = sql.join(productIds.map((id) => sql`${id}::uuid`), sql`, `);
+        const { rows } = await db.execute(sql`SELECT id, retail_price FROM products WHERE id IN (${ids})`);
+        for (const row of rows as Array<{ id: string; retail_price: string | null }>) {
+            precos.set(row.id, row.retail_price == null ? null : String(row.retail_price));
+        }
+    } catch (erro) {
+        console.error('Nao consegui ler retail_price (migracao 0029 aplicada?):', erro);
+    }
+    return precos;
+}
+
 export function incrementViewCount(id: string) {
     return db
         .update(products)

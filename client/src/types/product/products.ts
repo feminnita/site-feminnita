@@ -33,6 +33,8 @@ export type StoreProduct = {
   salePrice: number | null;
   saleStart: string | null;
   saleEnd: string | null;
+  // Preço de varejo cadastrado (null/ausente = sem varejo: vale o atacado).
+  retailPrice?: number | null;
   // Etiqueta da promoção especial (Black Friday, lançamento...) — só vem enquanto está no ar.
   promo?: { selo: string; fim: string | null } | null;
   // "Chegou reposição": só vem enquanto vale.
@@ -124,6 +126,7 @@ export type PriceBlockProps = {
   salePrice: number | null;
   saleStart?: string | null;
   saleEnd?: string | null;
+  retailPrice?: number | null;
   installments: number;
   installmentPrice: number;
   promo?: { selo: string; fim: string | null } | null;

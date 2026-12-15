@@ -28,12 +28,12 @@ export default function EnvioEEntregaPage() {
           <div className="space-y-6 text-base leading-relaxed text-gray-700">
             <div>
               <h3 className="mb-2 text-lg font-semibold text-[#1A1A1A]">
-                Pedido mínimo
+                Varejo e atacado
               </h3>
               <p>
-                Por ser uma loja de atacado para revenda, o pedido mínimo é de{" "}
-                <strong>R$ 199</strong>. Monte o seu carrinho até atingir esse
-                valor para finalizar a compra.
+                Compre a partir de 1 peça. Abaixo de <strong>R$ 199</strong> vale
+                o preço de varejo; de R$ 199 para cima, somando as peças pelo
+                preço de atacado, todo o pedido sai no preço de atacado.
               </p>
             </div>
 

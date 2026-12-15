@@ -26,7 +26,7 @@ function isPromoActive(product: { basePrice: string; salePrice: string | null; s
 type VariantRow = Awaited<ReturnType<typeof ProductRepository.findSkuVariantsByProductIds>>[number];
 type ColorImageRow = Awaited<ReturnType<typeof ProductRepository.findColorImagesByProductIds>>[number];
 
-function mapProduct(row: ProductRow, variants: VariantRow[], colorImageRows: ColorImageRow[]): StoreProduct {
+function mapProduct(row: ProductRow, variants: VariantRow[], colorImageRows: ColorImageRow[], retailById: Map<string, string | null>): StoreProduct {
     const p = row.product;
     const pvs = variants.filter((v) => v.productId === p.id);
     const colors = [...new Set(pvs.map((v) => v.color).filter(Boolean))] as string[];
@@ -75,6 +75,7 @@ function mapProduct(row: ProductRow, variants: VariantRow[], colorImageRows: Col
         price, pixPrice, salePrice: p.salePrice ? Number(p.salePrice) : null,
         saleStart: p.saleStart ? new Date(p.saleStart).toISOString() : null,
         saleEnd: p.saleEnd ? new Date(p.saleEnd).toISOString() : null,
+        retailPrice: Number(retailById.get(p.id)) > 0 ? Number(retailById.get(p.id)) : null,
         promo: p.promoProgAplicada
             ? { selo: (p.promoProgSelo || '').trim() || 'Oferta especial', fim: p.promoProgFim ? new Date(p.promoProgFim).toISOString() : null }
             : null,
@@ -110,9 +111,10 @@ export async function listProducts(options: { featured?: boolean; categorySlug?:
     if (rows.length === 0) return [];
 
     const ids = rows.map((r) => r.product.id);
-    const [variants, colorImageRows] = await Promise.all([
+    const [variants, colorImageRows, retailById] = await Promise.all([
         ProductRepository.findSkuVariantsByProductIds(ids),
         ProductRepository.findColorImagesByProductIds(ids),
+        ProductRepository.findRetailPrices(ids),
     ]);
 
     // Regra de vitrine (refinada pela dona): o que some é a VARIAÇÃO, não o produto.
@@ -123,7 +125,7 @@ export async function listProducts(options: { featured?: boolean; categorySlug?:
     // Filtro de LEITURA — não altera o banco; volta sozinho quando entrar estoque.
     const productsWithVariants = new Set(variants.map((v) => v.productId));
     return rows
-        .map((row) => mapProduct(row, variants, colorImageRows))
+        .map((row) => mapProduct(row, variants, colorImageRows, retailById))
         .filter((product) => !productsWithVariants.has(product.id) || product.stock > 0);
 }
 
@@ -131,14 +133,15 @@ export async function getProduct(idOrSlug: string) {
     const [row] = await ProductRepository.findActiveProductByIdOrSlug(idOrSlug);
     if (!row || !hasValidSalePrice(row.product)) throw new Error('PRODUCT_NOT_FOUND');
 
-    const [variants, colorImageRows, categorySlugs, sizeChartsSetting] = await Promise.all([
+    const [variants, colorImageRows, categorySlugs, sizeChartsSetting, retailById] = await Promise.all([
         ProductRepository.findSkuVariantsByProductIds([row.product.id]),
         ProductRepository.findColorImagesByProductIds([row.product.id]),
         ProductRepository.findCategorySlugsByProductId(row.product.id),
         SiteSettingsRepository.findByKey('size_charts'),
+        ProductRepository.findRetailPrices([row.product.id]),
     ]);
 
-    const mapped = mapProduct(row, variants, colorImageRows);
+    const mapped = mapProduct(row, variants, colorImageRows, retailById);
 
     // Categorias do produto: ligação M:N (mesma fonte da vitrine) + a categoria
     // legada do próprio produto, para máxima consistência na herança.

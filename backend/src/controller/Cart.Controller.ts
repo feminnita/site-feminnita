@@ -15,6 +15,16 @@ export async function merge(req: Request, res: Response) {
     res.json(await CartService.mergeCart(req.customer!.id, req.body.items));
 }
 
+/** Precos atuais (atacado e varejo) dos produtos do carrinho de visitante. Publico: so le preco de vitrine. */
+export async function precos(req: Request, res: Response) {
+    try {
+        res.json(await CartService.precosAtuais(req.body?.productIds));
+    } catch (error) {
+        console.error('Falha ao ler precos do carrinho:', error);
+        res.status(500).json({ error: 'Não foi possível atualizar os preços agora' });
+    }
+}
+
 export async function clear(req: Request, res: Response) {
     await CartService.clearCart(req.customer!.id);
     res.status(204).send();

@@ -27,11 +27,17 @@ export default function TrocasEDevolucoesPage() {
 
           <div className="space-y-6 text-base leading-relaxed text-gray-700">
             <p>
-              A Armmís comercializa <strong>no atacado</strong>, para
-              revendedoras e lojistas. Por não se tratar de venda no varejo ao
-              consumidor final, <strong>não há direito de arrependimento</strong>{" "}
-              e <strong>não é oferecida a devolução</strong> de mercadoria que
-              não tenha sido vendida.
+              <strong>Compras no varejo</strong> (abaixo de R$ 199): você tem{" "}
+              <strong>7 dias</strong>, a partir do recebimento, para desistir da
+              compra, conforme o Código de Defesa do Consumidor (art. 49). A peça
+              deve voltar <strong>sem uso e com a etiqueta</strong>.
+            </p>
+            <p>
+              <strong>Compras no atacado</strong> (a partir de R$ 199, para
+              revenda): <strong>não há direito de arrependimento</strong>, porque a
+              compra é para revenda e não para uso próprio, e{" "}
+              <strong>não é oferecida a devolução</strong> de mercadoria que não
+              tenha sido vendida. Nesses casos, a troca segue as regras abaixo.
             </p>
 
             <div>
@@ -59,8 +65,8 @@ export default function TrocasEDevolucoesPage() {
               </h3>
               <p>
                 Peças <strong>usadas, lavadas ou sem etiqueta</strong> não são
-                trocadas. Também não há troca por arrependimento nem devolução de
-                mercadoria não vendida.
+                trocadas. No atacado, também não há troca por arrependimento nem
+                devolução de mercadoria não vendida.
               </p>
             </div>
 
