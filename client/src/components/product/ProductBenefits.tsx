@@ -1,8 +1,8 @@
 import { PackageCheck, ShieldAlert, Store, Truck } from "lucide-react";
 
-// Venda de ATACADO para revendedora — NÃO é varejo. Direito de arrependimento
-// não se aplica e não é oferecido. Política de trocas restrita a divergência de
-// pedido e defeito de fabricação.
+// 15/12 (Chris): varejo (abaixo de R$ 199) tem os 7 dias do CDC art. 49;
+// atacado (a partir de R$ 199, para revenda) não tem arrependimento — trocas só por
+// divergência de pedido e defeito de fabricação.
 export function ProductBenefits() {
     return (
         <div className="space-y-4 border-t pt-6">
@@ -39,10 +39,10 @@ export function ProductBenefits() {
             <div className="flex items-start gap-3">
                 <Store className="mt-1 text-purple-600" size={20} />
                 <div>
-                    <p className="font-medium">Venda no atacado</p>
+                    <p className="font-medium">Varejo e atacado</p>
                     <p className="text-sm text-gray-600">
-                        Não há troca por arrependimento nem devolução de mercadoria não
-                        vendida.
+                        Varejo: 7 dias para desistir após o recebimento. Atacado (a partir
+                        de R$ 199, para revenda): sem troca por arrependimento.
                     </p>
                 </div>
             </div>

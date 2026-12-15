@@ -51,7 +51,7 @@ const faq = [
   },
   {
     q: "Posso trocar ou devolver por arrependimento?",
-    a: "Não. A venda é no atacado, então não há direito de arrependimento. A troca é aceita apenas em caso de divergência de pedido ou defeito de fabricação.",
+    a: "Depende do tipo de compra. Compras no varejo (abaixo de R$ 199): você tem 7 dias, a partir do recebimento, para desistir da compra, conforme o Código de Defesa do Consumidor (art. 49); a peça deve voltar sem uso e com a etiqueta. Compras no atacado (a partir de R$ 199, para revenda): não há direito de arrependimento, porque a compra é para revenda e não para uso próprio; a troca é aceita apenas em caso de divergência de pedido ou defeito de fabricação.",
   },
 ];
 
