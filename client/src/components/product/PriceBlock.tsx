@@ -58,7 +58,7 @@ export function PriceBlock({
                    letra maior e os dois do MESMO tamanho. */
                 <div className="grid grid-cols-[auto_auto] items-baseline justify-start gap-x-3">
                     <span className="text-2xl font-bold sm:text-3xl">Atacado</span>
-                    <span className="text-2xl font-bold sm:text-3xl">{formatBRL(atacado)}</span>
+                    <span className="text-2xl font-bold text-red-600 sm:text-3xl">{formatBRL(atacado)}</span>
                     <span />
                     <span className="mb-3 text-sm text-gray-600">
                         compras a partir de {MIN_ORDER_LABEL} ·{" "}

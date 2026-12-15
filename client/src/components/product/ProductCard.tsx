@@ -274,7 +274,7 @@ export function ProductCard({
                     /* 15/12 (Chris): atacado em cima, varejo embaixo, mesmo tamanho. */
                     <div className="pt-0.5">
                         <p className="whitespace-nowrap text-base font-semibold text-gray-900">
-                            Atacado {formatBRL(precos.atacado)}
+                            Atacado <span className="text-red-600">{formatBRL(precos.atacado)}</span>
                         </p>
                         <p className="whitespace-nowrap text-base font-semibold text-gray-900">
                             Varejo {formatBRL(precos.varejo)}
