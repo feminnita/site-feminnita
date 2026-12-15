@@ -35,9 +35,12 @@ export function useMinOrderVisible(): boolean {
 export function MinOrderStatus({
     wholesaleSubtotal,
     className = "",
+    compacto = false,
 }: {
     wholesaleSubtotal: number;
     className?: string;
+    /** Barra do rodapé no celular: sem espaço para a conta inteira. */
+    compacto?: boolean;
 }) {
     const reached = Math.round(wholesaleSubtotal * 100) >= Math.round(MIN_ORDER * 100);
     const remaining = Math.max(0, Math.round((MIN_ORDER - wholesaleSubtotal) * 100) / 100);
@@ -53,17 +56,26 @@ export function MinOrderStatus({
                 </p>
             ) : (
                 <p className="text-sm leading-snug text-gray-700">
-                    {/* No celular a barra do rodapé é estreita: "Varejo" basta. */}
+                    {/* 15/12 (Chris): mostrar a conta. Os R$ 199 são medidos no
+                        preço de ATACADO, que é menor que o total de varejo do
+                        carrinho; sem mostrar esse valor o "faltam" parecia errado. */}
                     <span className="font-medium">
                         <span className="hidden sm:inline">Preço de varejo</span>
                         <span className="sm:hidden">Varejo</span>
                     </span>
                     <span className="text-gray-600">
+                        <span className={compacto ? "hidden sm:inline" : undefined}>
+                            {" "}· no atacado seu pedido dá{" "}
+                            <span className="font-semibold text-[#000000]">
+                                {formatBRL(wholesaleSubtotal)}
+                            </span>{" "}
+                            de {formatBRL(MIN_ORDER)}
+                        </span>
                         {" "}· faltam{" "}
                         <span className="font-semibold text-[#000000]">
                             {formatBRL(remaining)}
-                        </span>{" "}
-                        para o preço de atacado
+                        </span>
+                        {compacto && <span className="sm:hidden"> para o atacado</span>}
                     </span>
                 </p>
             )}
@@ -109,7 +121,7 @@ export function MinOrderBar() {
     return (
         <div ref={ref} className="fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 bg-white shadow-[0_-2px_10px_rgba(0,0,0,0.08)] md:sticky md:top-0 md:bottom-auto md:h-12 md:border-b md:border-t-0 md:shadow-sm">
             <div className="container mx-auto flex items-center justify-between gap-3 px-4 py-2.5 md:h-full md:py-0">
-                <MinOrderStatus wholesaleSubtotal={wholesaleSubtotal} className="min-w-0 flex-1" />
+                <MinOrderStatus wholesaleSubtotal={wholesaleSubtotal} className="min-w-0 flex-1" compacto />
 
                 {/* Sem pedido mínimo: no varejo também dá para fechar. */}
                 <Link

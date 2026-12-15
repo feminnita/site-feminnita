@@ -9,6 +9,7 @@ import {
     resolveRetailUnitPriceCents,
     resolveUnitPriceCents,
     resolvePriceMode,
+    exigeTermoDeRevenda,
     calculateSubtotalCents,
     toCents,
 } from '../src/domain/Order.Domain';
@@ -184,4 +185,11 @@ test('carrinho antigo da tela (sem retailPrice) cobra o atacado', () => {
     assert.equal(Tela.priceMode(itens), 'varejo');
     assert.equal(Tela.chargedSubtotal(itens), 65.98);
     assert.deepEqual(Tela.applyPriceMode(itens).map((i) => i.price), [32.99]);
+});
+
+test('Termo de Revenda: só no atacado e só com o termo ligado (15/12)', () => {
+    assert.equal(exigeTermoDeRevenda(true, 'atacado'), true);
+    assert.equal(exigeTermoDeRevenda(true, 'varejo'), false);
+    assert.equal(exigeTermoDeRevenda(false, 'atacado'), false);
+    assert.equal(exigeTermoDeRevenda(false, 'varejo'), false);
 });

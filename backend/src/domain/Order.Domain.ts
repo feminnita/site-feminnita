@@ -90,6 +90,15 @@ export function resolvePriceMode(wholesaleSubtotalCents: number, minOrderCents: 
 }
 
 /**
+ * Termo de Revenda so vale para compra de ATACADO (15/12/2026, Chris): quem
+ * compra no varejo e consumidora final e nao revende. Termo desligado no
+ * painel => nunca exige.
+ */
+export function exigeTermoDeRevenda(termoAtivo: boolean, mode: PriceMode): boolean {
+    return termoAtivo && mode === 'atacado';
+}
+
+/**
  * Preco de cada linha do carrinho segundo o modo. Devolve as linhas na mesma
  * ordem, com `unitPriceCents` ja no modo escolhido.
  */

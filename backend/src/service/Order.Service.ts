@@ -263,13 +263,15 @@ export async function createOrder(input: CreateOrderInput) {
     if (!customer) throw new Error('CUSTOMER_NOT_FOUND');
     if (!customer.cpf) throw new Error('CPF_REQUIRED');
 
-    // Gate de revenda só vale com termo ATIVO (content não-vazio). Desligado, o
-    // pedido sai normal e carimba resale_term_version = null.
+    // Gate de revenda só vale com termo ATIVO (content não-vazio) e, desde
+    // 15/12/2026, só no ATACADO: compra no varejo não pede o termo e carimba
+    // resale_term_version = null.
     const resaleTerm = await ResaleTermService.getCurrentResaleTerm();
-    if (resaleTerm.active && customer.resaleTermVersion !== resaleTerm.version) {
+    const exigeTermo = OrderDomain.exigeTermoDeRevenda(resaleTerm.active, precificado.mode);
+    if (exigeTermo && customer.resaleTermVersion !== resaleTerm.version) {
         throw new Error(`RESALE_TERM_REACCEPT_REQUIRED:${resaleTerm.version}`);
     }
-    const orderResaleTermVersion = resaleTerm.active ? resaleTerm.version : null;
+    const orderResaleTermVersion = exigeTermo ? resaleTerm.version : null;
 
     const address = input.shippingAddress as Record<string, unknown>;
     const shippingAddress = {
