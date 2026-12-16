@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { Header } from "../components/layout/Header";
 import { HeroCarousel } from "../components/home/HeroCarousel";
 import { Vitrine } from "../components/home/Vitrine";
-import { InstagramFeed } from "../components/home/InstagramFeed";
+import { Depoimentos, DepoimentosCurtos, type Depoimento } from "../components/home/Depoimentos";
+import { apiGet } from "../services/api";
 // import { Newsletter } from "../components/Newsletter";
 import { ProductRowCarousel } from "../components/home/ProductRowCarousel";
 import { getHomeBanners } from "../services/bannersService";
@@ -60,8 +61,13 @@ async function getHomeProducts() {
 }
 
 export default async function Home() {
-  const [{ novidades, destaques, outlet }, homeBanners] =
-    await Promise.all([getHomeProducts(), getHomeBanners()]);
+  const [{ novidades, destaques, outlet }, homeBanners, depoimentos] =
+    await Promise.all([
+      getHomeProducts(),
+      getHomeBanners(),
+      // 16/12: avaliações reais marcadas como destaque. Falhou = home sem a seção.
+      apiGet<Depoimento[]>("/api/store/products/avaliacoes/destaque").then((d) => d ?? []).catch(() => [] as Depoimento[]),
+    ]);
 
   const { slides, intermediateBanner, videoSection, imageGrid, sections } =
     homeBanners;
@@ -88,6 +94,8 @@ export default async function Home() {
       <JsonLd data={webSiteSchema(SITE_URL)} />
       <Header />
       <HeroCarousel slides={slides} />
+      {/* 16/12 (Chris): perto do banner dos R$ 199, onde a revendedora nova decide. */}
+      <DepoimentosCurtos itens={depoimentos} />
       {/* Newsletter */}
       {/* <Newsletter /> */}
 
@@ -249,8 +257,9 @@ export default async function Home() {
       {/*VIDEO*/}
       {videoSection && <Vitrine videoSection={videoSection} />}
 
-      {/* Instagram — some sozinho enquanto não houver foto cadastrada */}
-      <InstagramFeed />
+      {/* 16/12 (Chris): no lugar da grade do Instagram, depoimentos reais.
+          O Instagram segue como link no rodapé. */}
+      <Depoimentos itens={depoimentos} />
 
       {/* Footer agora é global (renderizado no ClientBody) — não duplicar aqui */}
     </div>
