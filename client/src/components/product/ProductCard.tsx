@@ -280,10 +280,10 @@ export function ProductCard({
                         </p>
                         {/* 16/12 (Chris): só 2 preços no card. O "de" riscado fica colado no varejo
                             (é dele) e a regra do R$ 199 sobe para o topo da grade (RegraAtacado). */}
-                        <p className="whitespace-nowrap text-base font-semibold text-gray-900">
-                            Varejo {formatBRL(precos.varejo)}
+                        <p className="flex flex-wrap items-baseline gap-x-1.5 text-base font-semibold text-gray-900">
+                            <span className="whitespace-nowrap">Varejo {formatBRL(precos.varejo)}</span>
                             {product.price > precos.varejo && (
-                                <span className="ml-1.5 text-xs font-normal text-gray-400 line-through">{formatBRL(product.price)}</span>
+                                <span className="whitespace-nowrap text-xs font-normal text-gray-400 line-through">{formatBRL(product.price)}</span>
                             )}
                         </p>
                     </div>
