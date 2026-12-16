@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Truck } from "lucide-react";
 import { quoteShipping } from "../../services/shippingService";
 import { lerCepSalvo, salvarCep } from "../../utils/cepSalvo";
@@ -9,6 +9,7 @@ import type { CartItem } from "../../types/cart/cart";
 import type { ShippingOption } from "../../types/checkout/checkout";
 
 const mascara = (d: string) => (d.length > 5 ? `${d.slice(0, 5)}-${d.slice(5, 8)}` : d);
+const semAssinatura = () => () => {};
 
 /**
  * 16/12 (Chris): frete por CEP na página do produto.
@@ -18,14 +19,15 @@ const mascara = (d: string) => (d.length > 5 ? `${d.slice(0, 5)}-${d.slice(5, 8)
  * só no checkout, como no carrinho: aqui pareceria frete grátis.
  */
 export function ProductFrete({ productId, quantity }: { productId: string; quantity: number }) {
-    const [cep, setCep] = useState("");
+    // CEP já usado no site: só preenche (não cota sozinho a cada produto aberto).
+    // No servidor não há CEP salvo: o campo nasce vazio e preenche no navegador.
+    const cepSalvo = useSyncExternalStore(semAssinatura, lerCepSalvo, () => "");
+    const [digitado, setCep] = useState<string | null>(null);
+    const cep = digitado ?? cepSalvo;
     const [opcoes, setOpcoes] = useState<ShippingOption[] | null>(null);
     const [carregando, setCarregando] = useState(false);
     const [erro, setErro] = useState("");
     const cotado = useRef("");
-
-    // CEP já usado no site: só preenche (não cota sozinho a cada produto aberto).
-    useEffect(() => setCep(lerCepSalvo()), []);
 
     const cotar = async (digitos: string) => {
         if (digitos.length !== 8) {
