@@ -69,10 +69,11 @@ export default function EnvioEEntregaPage() {
                 Prazo de entrega
               </h3>
               <p>
-                Depois que o pagamento é confirmado, separamos e postamos o seu
-                pedido. O prazo que aparece quando você calcula o CEP é{" "}
-                <strong>só o do transporte</strong>, contado a partir da postagem.
-                O prazo total é a postagem mais o transporte.
+                Depois que o pagamento é confirmado, postamos o seu pedido em{" "}
+                <strong>até 1 dia útil</strong>. O prazo que aparece quando você
+                calcula o CEP é <strong>só o do transporte</strong>, contado a
+                partir da postagem. O prazo total é 1 dia útil de postagem mais o
+                transporte.
               </p>
             </div>
 

@@ -241,9 +241,11 @@ export function ProductGallery({
             )}
 
             <div
-                className={`relative w-full max-w-sm self-center overflow-hidden rounded-lg bg-gray-100 md:max-w-none md:flex-1 md:self-auto ${showVideo && isYouTube
-                        ? "aspect-video"
-                        : "aspect-[4/5] md:aspect-[2/3]"
+                // 16/12 (auditoria): a foto principal aparece INTEIRA, na proporção da
+                // foto-mestre (1143 × 2048). O recorte de tronco fica só no card da vitrine.
+                className={`relative w-full self-center overflow-hidden rounded-lg bg-gray-100 md:max-w-none md:flex-1 md:self-auto ${showVideo && isYouTube
+                        ? "aspect-video max-w-sm"
+                        : "aspect-[1143/2048] max-w-[20rem]"
                     }`}
                 onMouseMove={handleMouseMove}
                 onMouseEnter={() => canHover && !showVideo && setZooming(true)}

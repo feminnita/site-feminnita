@@ -23,7 +23,7 @@ const PALAVRAS: Record<string, string> = {
     marrom: "Marrom", militar: "Militar", mousse: "Mousse", nuvem: "Nuvem", off: "Off",
     onça: "Onça", onçinha: "Onçinha", ovelha: "Ovelha", panda: "Panda", pantera: "Pantera",
     pato: "Pato", pink: "Pink", poa: "Poá", poá: "Poá", pr: "Preto", preta: "Preta",
-    preto: "Preto", romance: "Romance", rosa: "Rosa", royal: "Royal", rubi: "Rubi",
+    preto: "Preto", romance: "Romance", rosa: "Rosa", royal: "Royal", rubi: "Rubi", rubro: "Rubro",
     salmao: "Salmão", salmão: "Salmão", terra: "Terra", tigre: "Tigre", tribal: "Tribal",
     tropical: "Tropical", tulipa: "Tulipa", urso: "Urso", verd: "Verde", verde: "Verde",
     verm: "Vermelho", vermelho: "Vermelho", vinho: "Vinho", white: "White", xadrez: "Xadrez",
@@ -64,4 +64,21 @@ export function nomeCor(cor: string | null | undefined): string {
         }
     }
     return saida.join(" ");
+}
+
+// 16/12 (auditoria): na busca por cor ("onça", "marrom"), o card já abre na
+// foto da cor buscada. Devolve a cor do produto que mais casa com as palavras
+// da busca (sem acento, contando o nome legível: "ONÇACINZA" = "onca cinza").
+export function corDaBusca(cores: string[] | null | undefined, busca: string | null | undefined): string | undefined {
+    if (!cores?.length || !busca?.trim()) return undefined;
+    const sem = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const palavras = sem(busca).split(/\s+/).filter((w) => w.length >= 3);
+    let melhor: string | undefined;
+    let pontos = 0;
+    for (const c of cores) {
+        const nome = `${sem(c)} ${sem(nomeCor(c))}`;
+        const p = palavras.filter((w) => nome.includes(w)).length;
+        if (p > pontos) { pontos = p; melhor = c; }
+    }
+    return melhor;
 }

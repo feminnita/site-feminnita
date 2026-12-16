@@ -34,6 +34,8 @@ type PurchaseInput = {
     gaSessionId?: string | null;
     items: Array<{
         productId: string | null;
+        // Código do produto = id do catálogo (Meta/TikTok). Sem código, o próprio productId.
+        catalogId?: string | null;
         productName: string;
         quantity: number;
         unitPrice: number;
@@ -131,7 +133,7 @@ async function sendMeta(input: PurchaseInput): Promise<void> {
                         currency: input.currency,
                         value: input.value,
                         content_type: 'product',
-                        content_ids: input.items.map((i) => i.productId).filter(Boolean),
+                        content_ids: input.items.map((i) => i.catalogId ?? i.productId).filter(Boolean),
                         num_items: input.items.reduce((s, i) => s + i.quantity, 0),
                         order_id: input.orderNumber,
                     },
@@ -218,7 +220,7 @@ async function sendTikTok(input: PurchaseInput): Promise<void> {
                         value: input.value,
                         content_type: 'product',
                         contents: input.items.map((i) => ({
-                            content_id: i.productId ?? undefined,
+                            content_id: i.catalogId ?? i.productId ?? undefined,
                             content_name: i.productName,
                             quantity: i.quantity,
                             price: i.unitPrice,

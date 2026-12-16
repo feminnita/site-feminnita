@@ -1,5 +1,6 @@
 "use client";
 
+import { corDaBusca } from "@/src/utils/nomeCor";
 import { Header } from "../../components/layout/Header";
 import { ProductCard } from "../../components/product/ProductCard";
 import { PRODUCT_GRID } from "../../components/product/productGrid";
@@ -137,7 +138,7 @@ function BuscaContent() {
                         ) : (
                             <div className={PRODUCT_GRID}>
                                 {results.map((product) => (
-                                    <ProductCard key={product.id} product={product} />
+                                    <ProductCard key={`${product.id}-${corDaBusca(product.colors, query) ?? ""}`} product={product} corInicial={corDaBusca(product.colors, query)} />
                                 ))}
                             </div>
                         )}

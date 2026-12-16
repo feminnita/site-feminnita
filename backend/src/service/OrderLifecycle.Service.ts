@@ -87,6 +87,9 @@ async function reportPurchaseConversion(order: {
     gaSessionId?: string | null;
 }) {
     const items = await OrdeRepository.findItemsByOrderId(order.id);
+    const codigos = await OrdeRepository.findProductCodes(
+        items.map((i) => i.productId).filter((x): x is string => Boolean(x)),
+    );
     const customer = order.customerId
         ? await OrdeRepository.findCustomerById(order.customerId)
         : null;
@@ -108,6 +111,7 @@ async function reportPurchaseConversion(order: {
         gaSessionId: order.gaSessionId ?? null,
         items: items.map((i) => ({
             productId: i.productId,
+            catalogId: (i.productId && codigos.get(i.productId)) || i.productId,
             productName: i.productName,
             quantity: i.quantity,
             unitPrice: Number(i.unitPrice),
