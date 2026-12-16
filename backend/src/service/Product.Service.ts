@@ -1,5 +1,6 @@
 import * as ProductRepository from '../repository/Product.Repository';
 import * as SiteSettingsRepository from '../repository/SiteSettings.Repository';
+import * as ReviewRepository from '../repository/Review.Repository';
 import { PIX_DISCOUNT_RATE, resolveUnitPriceCents, toCents } from '../domain/Order.Domain';
 import { sortSizes } from '../utils/sizes';
 import { resolveSizeChart, type SizeChartsSetting } from './SizeChart.Service';
@@ -153,7 +154,28 @@ export async function getProduct(idOrSlug: string) {
         sizes: mapped.sizes,
     });
 
-    return { ...mapped, sizeChart };
+    // 16/12 (Chris): avaliações reais daquele modelo (Shopee/TikTok). Sem nenhuma,
+    // segue vazio e o bloco some na página — nada de estrela sem avaliação.
+    const reviews = mapped.code ? (await ReviewRepository.findByProductCode(mapped.code).catch(() => [])).map(toReview) : [];
+
+    return { ...mapped, sizeChart, reviews };
+}
+
+function toReview(r: ReviewRepository.ReviewRow) {
+    return {
+        author: r.author,
+        date: r.review_date ?? '',
+        rating: Number(r.rating),
+        comment: r.comment,
+        channel: r.channel,
+        photo: r.photo_url,
+    };
+}
+
+// Depoimentos da home: só os marcados como destaque (featured) na tabela.
+export async function featuredReviews() {
+    const rows = await ReviewRepository.findFeatured().catch(() => []);
+    return rows.map((r) => ({ ...toReview(r), productCode: r.product_code }));
 }
 
 export async function getProductStock(idOrSlug: string) {

@@ -5,6 +5,9 @@ export type Review = {
     date: string;
     rating: number;
     comment: string;
+    // 16/12: de onde veio a avaliação real ("Shopee" | "TikTok") e foto da cliente, se houver.
+    channel?: string;
+    photo?: string | null;
 };
 
 export type StoreProduct = {

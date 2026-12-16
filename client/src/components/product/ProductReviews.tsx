@@ -28,8 +28,8 @@ function Stars({ value, size = 16 }: { value: number; size?: number }) {
 }
 
 // Bloco de avaliações. REGRA: sem nenhuma avaliação, NÃO aparece (return null) —
-// nada de estrela vazia. A fonte real dos reviews é decisão pendente da dona;
-// hoje o backend devolve [] e o bloco fica pronto e invisível.
+// nada de estrela vazia. 16/12: a fonte são avaliações reais daquele modelo na
+// Shopee e no TikTok (tabela product_reviews), com a origem escrita.
 export function ProductReviews({ reviews }: Props) {
     if (!reviews || reviews.length === 0) return null;
 
@@ -64,11 +64,18 @@ export function ProductReviews({ reviews }: Props) {
                                 {r.author}
                             </span>
                             <Stars value={r.rating} />
-                            <span className="text-sm text-gray-400">{r.date}</span>
+                            <span className="text-sm text-gray-400">
+                                {r.date ? r.date.split("-").reverse().join("/") : ""}
+                                {r.channel ? ` · Avaliação ${r.channel === "TikTok" ? "no" : "na"} ${r.channel}` : ""}
+                            </span>
                         </div>
                         <p className="text-sm leading-relaxed text-gray-700">
                             {r.comment}
                         </p>
+                        {r.photo && (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={r.photo} alt="Foto da cliente" loading="lazy" className="mt-3 h-24 w-24 rounded-lg object-cover" />
+                        )}
                     </li>
                 ))}
             </ul>

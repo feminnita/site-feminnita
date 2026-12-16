@@ -13,6 +13,10 @@ export async function list(req: Request, res: Response) {
     }));
 }
 
+export async function featuredReviews(_req: Request, res: Response) {
+    res.json(await ProductService.featuredReviews());
+}
+
 export async function getOne(req: Request, res: Response) {
     const idOrSlug = req.params.idOrSlug as string;
     try {
