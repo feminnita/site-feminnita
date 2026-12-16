@@ -38,7 +38,9 @@ export default function TrocasEDevolucoesPage() {
                 Compras no atacado (a partir de R$ 199, para revenda)
               </h3>
               <p>
-                Devolução <strong>somente por defeito de fabricação</strong>. Não há
+                {/* 16/12 Chris: "normalmente são 7 dias contado do recebimento". */}
+                Devolução <strong>somente por defeito de fabricação</strong>, avisado em
+                até <strong>7 dias depois do recebimento</strong>. Não há
                 devolução por desistência nem de mercadoria que não foi vendida.
               </p>
             </div>

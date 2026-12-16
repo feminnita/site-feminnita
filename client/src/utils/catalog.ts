@@ -101,14 +101,19 @@ export function filterProducts(
         filters.category !== "all" ? [filters.category] : parsed.categories;
 
     return products.filter((product) => {
-        // Busca livre bate em NOME, SKU (code) e CATEGORIA — as três dimensões.
+        // Busca livre bate em NOME, SKU (code), CATEGORIA e COR.
+        // 16/12 (auditoria): a lupa do topo cai aqui (/produtos?q=). "onça" e
+        // "marrom" davam 0 porque a cor só contava com o nome exato ("Onça Cinza")
+        // e a frase tinha que aparecer inteira. Agora é igual à /busca: cada
+        // palavra em qualquer lugar, sem acento.
         if (parsed.text) {
-            const needle = parsed.text.toLowerCase();
-            const matchesText =
-                product.name.toLowerCase().includes(needle) ||
-                (product.code?.toLowerCase().includes(needle) ?? false) ||
-                (product.category?.toLowerCase().includes(needle) ?? false);
-            if (!matchesText) return false;
+            const semAcento = (s: string) =>
+                s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+            const texto = semAcento(
+                `${product.name} ${product.code ?? ""} ${product.category ?? ""} ${(product.colors ?? []).join(" ")}`,
+            );
+            const palavras = semAcento(parsed.text).split(/\s+/).filter(Boolean);
+            if (!palavras.every((w) => texto.includes(w))) return false;
         }
 
         if (
