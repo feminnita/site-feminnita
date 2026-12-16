@@ -72,7 +72,7 @@ export default function EnvioEEntregaPage() {
                   href="/trocas-e-devolucoes"
                   className="text-[#000000] hover:underline"
                 >
-                  Trocas e Devoluções
+                  Devoluções
                 </Link>
                 .
               </p>

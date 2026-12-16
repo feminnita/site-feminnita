@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Trocas e Devoluções",
+  title: "Devoluções",
   description:
-    "Política de trocas e devoluções da Armmís — venda no atacado para revendedoras.",
+    "Política de devolução da Armmís — atacado só por defeito; varejo por defeito ou desistência.",
 };
 
+// 16/12 Chris: "Não existe troca, existe devolução, no atacado só por defeito,
+// no varejo defeito e desistência".
 export default function TrocasEDevolucoesPage() {
   return (
     <div className="min-h-screen bg-[#F5F5F5] px-4 py-12">
@@ -22,53 +24,47 @@ export default function TrocasEDevolucoesPage() {
 
         <div className="rounded-2xl border border-gray-100 bg-white p-8 shadow-sm">
           <h2 className="mb-6 border-b border-gray-100 pb-4 text-2xl font-light text-[#1A1A1A]">
-            Trocas e Devoluções
+            Devoluções
           </h2>
 
           <div className="space-y-6 text-base leading-relaxed text-gray-700">
             <p>
-              <strong>Compras no varejo</strong> (abaixo de R$ 199): você tem{" "}
-              <strong>7 dias</strong>, a partir do recebimento, para desistir da
-              compra, conforme o Código de Defesa do Consumidor (art. 49). A peça
-              deve voltar <strong>sem uso e com a etiqueta</strong>.
-            </p>
-            <p>
-              <strong>Compras no atacado</strong> (a partir de R$ 199, para
-              revenda): <strong>não há direito de arrependimento</strong>, porque a
-              compra é para revenda e não para uso próprio, e{" "}
-              <strong>não é oferecida a devolução</strong> de mercadoria que não
-              tenha sido vendida. Nesses casos, a troca segue as regras abaixo.
+              <strong>Não fazemos troca.</strong> Quando a peça volta, é uma{" "}
+              <strong>devolução</strong>, e o valor dela é devolvido.
             </p>
 
             <div>
               <h3 className="mb-2 text-lg font-semibold text-[#1A1A1A]">
-                Quando a troca é possível
+                Compras no atacado (a partir de R$ 199, para revenda)
               </h3>
-              <p>A troca é aceita apenas em duas situações:</p>
-              <ol className="mt-3 list-decimal space-y-3 pl-5">
+              <p>
+                Devolução <strong>somente por defeito de fabricação</strong>. Não há
+                devolução por desistência nem de mercadoria que não foi vendida.
+              </p>
+            </div>
+
+            <div>
+              <h3 className="mb-2 text-lg font-semibold text-[#1A1A1A]">
+                Compras no varejo (abaixo de R$ 199)
+              </h3>
+              <ol className="mt-1 list-decimal space-y-3 pl-5">
                 <li>
-                  <strong>Erro no envio</strong> (chegou quantidade, tamanho ou cor
-                  diferente do pedido): avise em até <strong>3 dias úteis</strong>{" "}
-                  após o recebimento, enviando foto da embalagem e das peças.
+                  <strong>Defeito de fabricação.</strong>
                 </li>
                 <li>
-                  <strong>Defeito de fabricação:</strong> a peça deve estar{" "}
-                  <strong>sem uso, com etiqueta</strong>, acompanhada de foto que
-                  mostre o defeito.
+                  <strong>Desistência:</strong> até <strong>7 dias</strong> depois do
+                  recebimento, conforme o Código de Defesa do Consumidor (art. 49).
                 </li>
               </ol>
             </div>
 
             <div>
               <h3 className="mb-2 text-lg font-semibold text-[#1A1A1A]">
-                O que não é trocado
+                Condições
               </h3>
               <p>
-                <strong>Não fazemos troca de tamanho ou de cor por escolha</strong>{" "}
-                (por exemplo, a peça certa que não serviu ou a cor que não agradou).
-                Peças <strong>usadas, lavadas ou sem etiqueta</strong> não são
-                trocadas. No atacado, também não há troca por arrependimento nem
-                devolução de mercadoria não vendida.
+                A peça deve voltar <strong>sem uso, sem lavar e com a etiqueta</strong>.
+                No caso de defeito, envie uma foto que mostre o defeito.
               </p>
             </div>
 
@@ -77,9 +73,7 @@ export default function TrocasEDevolucoesPage() {
                 Frete
               </h3>
               <p>
-                Nos casos de <strong>defeito de fabricação</strong> ou{" "}
-                <strong>erro no envio</strong>, o frete de volta e o reenvio da
-                peça são <strong>por nossa conta</strong>.
+                O frete de volta da devolução é <strong>por nossa conta</strong>.
               </p>
             </div>
 

@@ -40,7 +40,7 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/trocas-e-devolucoes" className="hover:underline">
-                  Trocas e Devoluções
+                  Devoluções
                 </Link>
               </li>
               <li>
