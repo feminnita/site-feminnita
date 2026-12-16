@@ -5,7 +5,7 @@ import { MIN_ORDER_LABEL } from "@/src/lib/minOrder";
 export function RegraAtacado() {
     return (
         <p className="mb-4 text-sm text-gray-600">
-            Compre a partir de 1 peça · acima de <strong className="font-semibold text-gray-900">{MIN_ORDER_LABEL}</strong>, preço de atacado
+            Compre a partir de 1 peça · pedido a partir de <strong className="font-semibold text-gray-900">{MIN_ORDER_LABEL}</strong>, preço de atacado
         </p>
     );
 }
