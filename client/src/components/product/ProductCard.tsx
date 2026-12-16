@@ -78,7 +78,9 @@ export function ProductCard({
     const riscado = product.isOutlet && product.price > precos.varejo;
 
     const base = `/produto/${product.slug ?? product.id}`;
-    const href = corDoLink ? `${base}?cor=${encodeURIComponent(corDoLink)}` : base;
+    // 16/12: a cor tocada na bolinha vai junto no link — o produto abre nela.
+    const corNoLink = corDoLink ?? selectedColor;
+    const href = corNoLink ? `${base}?cor=${encodeURIComponent(corNoLink)}` : base;
 
     // Vitrine mostra bolinhas de cor + tamanhos; o carrossel do produto (overrideImage) não.
     const showVariants = !overrideImage;
