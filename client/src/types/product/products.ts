@@ -102,6 +102,8 @@ export type SizeSelectorProps = {
 export type QuantitySelectorProps = {
   quantity: number;
   onChange: (quantity: number) => void;
+  /** Estoque do tamanho+cor escolhidos; null/undefined = sem limite conhecido. */
+  max?: number | null;
 };
 
 export type ProductActionsProps = {

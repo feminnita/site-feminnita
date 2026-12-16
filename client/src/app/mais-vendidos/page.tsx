@@ -6,7 +6,7 @@ import { MarkerListing } from "../../components/catalog/MarkerListing";
 export const metadata: Metadata = {
   title: "Mais Vendidos",
   description:
-    "Os mais vendidos da Armmís: pijamas e moda íntima direto da fábrica. Compre a partir de 1 peça; acima de R$ 199, preço de atacado.",
+    "Os mais vendidos da Armmís: pijamas e moda íntima direto da fábrica. Compre a partir de 1 peça; a partir de R$ 199, preço de atacado.",
   alternates: { canonical: "/mais-vendidos" },
 };
 

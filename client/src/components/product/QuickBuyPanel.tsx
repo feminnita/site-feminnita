@@ -159,6 +159,14 @@ export function QuickBuyPanel({
             : availableColors.slice(0, COLLAPSED_COLORS)
         : availableColors;
 
+    // 16/12 (auditoria): o "+" não passa do estoque do tamanho+cor escolhidos.
+    const skuEscolhido = size ? skus.find((k) => k.size === size && colorMatches(k.color, color)) : undefined;
+    const maxQ = skuEscolhido && skuEscolhido.availableQty > 0 ? skuEscolhido.availableQty : null;
+    const noLimite = maxQ !== null && qty >= maxQ;
+    useEffect(() => {
+        if (maxQ !== null && qty > maxQ) setQty(maxQ);
+    }, [maxQ, qty]);
+
     const needColor = product.colors.length > 0;
     const canAdd = Boolean(size) && (!needColor || Boolean(color));
 
@@ -338,12 +346,18 @@ export function QuickBuyPanel({
                             <button
                                 type="button"
                                 aria-label="Aumentar"
-                                onClick={() => setQty((q) => q + 1)}
-                                className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-gray-300 text-gray-800 hover:bg-gray-100"
+                                onClick={() => !noLimite && setQty((q) => q + 1)}
+                                disabled={noLimite}
+                                className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-gray-300 text-gray-800 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40"
                             >
                                 <Plus size={22} />
                             </button>
                         </div>
+                        {noLimite && (
+                            <p className="mt-2 text-sm text-gray-600">
+                                Só {maxQ} disponíve{maxQ === 1 ? "l" : "is"} neste tamanho e cor.
+                            </p>
+                        )}
                     </div>
 
                     {/* Já adicionados nesta sessão do painel */}

@@ -110,7 +110,7 @@ export async function GET() {
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
   <channel>
-    <title>Armmís — Pijamas e Moda Íntima no Atacado</title>
+    <title>Armmís — Blusas e Pijamas no Atacado</title>
     <link>${esc(SITE)}</link>
     <description>Catálogo Armmís: pijamas, camisolas e moda íntima no atacado, direto da fábrica.</description>
 ${vendaveis.map(item).join("\n")}

@@ -38,6 +38,9 @@ import { CategoryDropdown, MobileCategoryAccordion } from "./CategoryNav";
 const MARKER_TABS: { href: string; label: string }[] = [
   { href: "/lancamentos", label: "LANÇAMENTOS" },
   { href: "/categoria/blusa", label: "BLUSAS" },
+  // 16/12 (auditoria): pijamas e plus size não tinham entrada no menu de cima.
+  { href: "/busca?q=pijama", label: "PIJAMAS" },
+  { href: "/categoria/plus-size", label: "PLUS SIZE" },
   { href: "/mais-vendidos", label: "MAIS VENDIDOS" },
   { href: "/outlet", label: "OUTLET" },
   ...(BLOG_NO_AR ? [{ href: "/blog", label: "BLOG" }] : []),

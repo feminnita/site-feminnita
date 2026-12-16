@@ -135,7 +135,7 @@ export default async function Home() {
               </h2>
               <p className="max-w-xl text-sm text-white/90 drop-shadow md:text-lg">
                 {intermediateBanner.subtitle ||
-                  "Direto da fábrica · a partir de 1 peça · acima de R$ 199, preço de atacado"}
+                  "Direto da fábrica · a partir de 1 peça · a partir de R$ 199, preço de atacado"}
               </p>
               <span className="mt-1 inline-block rounded-full bg-[#000000] px-8 py-3 text-sm font-semibold text-white shadow-lg transition-colors group-hover:bg-[#262626] md:text-base">
                 {intermediateBanner.ctaText || "VER BLUSAS →"}

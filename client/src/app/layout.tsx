@@ -29,12 +29,12 @@ export const metadata: Metadata = {
     process.env.NEXT_PUBLIC_SITE_URL || "https://site-feminnita-alpha.vercel.app",
   ),
   title: {
-    default: "Armmís | Pijamas e Moda Íntima no Atacado",
+    default: "Armmís | Blusas e Pijamas no Atacado",
     template: "%s | Armmís",
   },
   // 05/12: "antiga Feminnita" para quem procura a marca antiga no Google reconhecer o site.
   description:
-    "Armmís (antiga Feminnita): pijamas e moda íntima feminina no atacado, direto da fábrica. Compre a partir de 1 peça; acima de R$ 199, preço de atacado. Para revendedoras e lojistas, com entrega para todo o Brasil.",
+    "Armmís (antiga Feminnita): blusas, pijamas e moda feminina no atacado, direto da fábrica. Compre a partir de 1 peça; a partir de R$ 199, preço de atacado. Para revendedoras e lojistas, com entrega para todo o Brasil.",
   keywords: [
     "feminnita",
     "feminnita atacado",
@@ -50,9 +50,9 @@ export const metadata: Metadata = {
   // proprio (categorias, Outlet, Lancamentos, Ajuda...) herdava — dizia ao
   // Google "sou copia da home". Agora ele mora em app/page.tsx.
   openGraph: {
-    title: "Armmís | Pijamas e Moda Íntima no Atacado",
+    title: "Armmís | Blusas e Pijamas no Atacado",
     description:
-      "Pijamas e moda íntima feminina, direto da fábrica. Compre a partir de 1 peça. Acima de R$ 199, preço de atacado.",
+      "Blusas, pijamas e moda feminina, direto da fábrica. Compre a partir de 1 peça. A partir de R$ 199, preço de atacado.",
     type: "website",
     locale: "pt_BR",
     siteName: "Armmís",
@@ -71,9 +71,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Armmís | Pijamas e Moda Íntima no Atacado",
+    title: "Armmís | Blusas e Pijamas no Atacado",
     description:
-      "Pijamas e moda íntima feminina, direto da fábrica. Compre a partir de 1 peça. Acima de R$ 199, preço de atacado.",
+      "Blusas, pijamas e moda feminina, direto da fábrica. Compre a partir de 1 peça. A partir de R$ 199, preço de atacado.",
     images: ["/og-armmis.png"],
   },
   robots: { index: true, follow: true },
