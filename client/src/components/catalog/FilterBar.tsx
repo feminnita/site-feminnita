@@ -14,7 +14,7 @@ type FilterBarProps = {
     onMaxPriceChange: (value: number) => void;
     sort: SortOption;
     onSortChange: (sort: SortOption) => void;
-    resultCount: number;
+    resultCount: number | null;
     activeCount: number;
     onClearAll: () => void;
 };
@@ -210,9 +210,12 @@ export function FilterBar(props: FilterBarProps) {
 
                     <div className="flex-1" />
 
-                    <p className="whitespace-nowrap text-sm text-gray-500">
-                        {resultCount} produto{resultCount !== 1 ? "s" : ""}
-                    </p>
+                    {/* 16/12: enquanto carrega não mostra "0 produtos" (piscava ao abrir). */}
+                    {resultCount !== null && (
+                        <p className="whitespace-nowrap text-sm text-gray-500">
+                            {resultCount} produto{resultCount !== 1 ? "s" : ""}
+                        </p>
+                    )}
                 </div>
             </div>
 
@@ -220,7 +223,7 @@ export function FilterBar(props: FilterBarProps) {
             <MobileFilterSheet
                 open={sheetOpen}
                 onClose={() => setSheetOpen(false)}
-                resultCount={resultCount}
+                resultCount={resultCount ?? 0}
             >
                 <div className="space-y-6">
                     <div className="flex items-center justify-between">

@@ -1,6 +1,6 @@
-import { eq, sql, and, ne } from 'drizzle-orm';
+import { eq, sql, and, ne, inArray } from 'drizzle-orm';
 import { db } from '../config/db';
-import { orders, orderItems, productsSkus, customers } from '../db/schema';
+import { orders, orderItems, productsSkus, customers, products } from '../db/schema';
 
 
 export function findById(id: string) {
@@ -9,6 +9,14 @@ export function findById(id: string) {
 
 export function findItemsByOrderId(orderId: string) {
     return db.query.orderItems.findMany({ where: eq(orderItems.orderId, orderId) })
+}
+
+// 16/12: código do produto ("97900") por id. É o id do catálogo da Meta e do
+// TikTok (feed.xml); a compra mandava o UUID e não casava com o catálogo.
+export async function findProductCodes(ids: string[]): Promise<Map<string, string>> {
+    if (ids.length === 0) return new Map();
+    const rows = await db.select({ id: products.id, code: products.code }).from(products).where(inArray(products.id, ids));
+    return new Map(rows.filter((r) => r.code).map((r) => [r.id, r.code as string]));
 }
 
 

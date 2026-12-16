@@ -9,6 +9,7 @@ import { FilterBar } from "@/src/components/catalog/FilterBar";
 import { useProductsPage } from "@/src/hooks/product/useProductsPage";
 import { PRODUCT_GRID } from "@/src/components/product/productGrid";
 import { RegraAtacado } from "@/src/components/product/RegraAtacado";
+import { corDaBusca } from "@/src/utils/nomeCor";
 
 function ProdutosContent() {
     const vm = useProductsPage();
@@ -38,7 +39,7 @@ function ProdutosContent() {
                     onMaxPriceChange={vm.setMaxPrice}
                     sort={vm.sort}
                     onSortChange={vm.setSort}
-                    resultCount={vm.results.length}
+                    resultCount={vm.loading ? null : vm.results.length}
                     activeCount={vm.activeCount}
                     onClearAll={vm.clearAll}
                 />
@@ -66,7 +67,12 @@ function ProdutosContent() {
                 ) : (
                     <div className={PRODUCT_GRID}>
                         {vm.results.map((product) => (
-                            <ProductCard key={product.id} product={product} />
+                            <ProductCard
+                                // a cor entra na chave: buscar outra cor remonta o card na foto nova
+                                key={`${product.id}-${corDaBusca(product.colors, vm.query) ?? ""}`}
+                                product={product}
+                                corInicial={corDaBusca(product.colors, vm.query)}
+                            />
                         ))}
                     </div>
                 )}
