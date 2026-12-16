@@ -49,12 +49,17 @@ export default function ComoComprarPage() {
                 <strong>Informe o CEP de entrega.</strong> No checkout, o frete é
                 calculado por CEP e você vê o custo e o prazo estimado antes de
                 confirmar. Esse prazo é só o do transporte: postamos em até 1 dia
-                útil depois do pagamento confirmado; em Nova Friburgo – RJ dá para retirar grátis na fábrica.
+                útil depois do pagamento confirmado. Em Nova Friburgo – RJ dá para
+                retirar grátis na fábrica:{" "}
+                <strong>Avenida Hamburgo, 323 — Mury</strong>, de segunda a quinta, das 8h às 17h, e na sexta, das 8h às 12h.
+                Escolha &quot;Retirar na fábrica&quot; no checkout e avise pelo
+                WhatsApp o horário em que vai buscar.
               </li>
               <li>
                 <strong>Escolha o pagamento.</strong> Você paga com{" "}
                 <strong>Pix</strong>, <strong>boleto bancário</strong> ou{" "}
-                <strong>cartão de crédito {TEXTO_PARCELAMENTO}</strong>.
+                <strong>cartão de crédito {TEXTO_PARCELAMENTO}</strong>. No Pix você
+                tem 5% de desconto sobre as peças (o frete não entra no desconto).
               </li>
               <li>
                 <strong>Finalize a compra.</strong> Após a confirmação do
