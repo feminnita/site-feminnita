@@ -99,7 +99,9 @@ export function Header() {
         A Feminnita agora é Armmís — mesmo atendimento, de cara nova 💕
       </div>
       <div className="bg-gray-100 py-2 text-center text-sm">
-        {MAX_PARCELAS}X SEM JUROS nos cartões de crédito
+        {/* 16/12 (auditoria): a regra dos R$ 199 fica sempre visível no topo. */}
+        <strong>A partir de R$ 199, preço de atacado</strong> · {MAX_PARCELAS}x sem juros no cartão
+
       </div>
       <div className="container mx-auto px-4 py-4 md:py-6">
         <div className="relative flex items-center justify-between gap-3">

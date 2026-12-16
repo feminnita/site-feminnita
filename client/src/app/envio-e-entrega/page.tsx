@@ -58,6 +58,46 @@ export default function EnvioEEntregaPage() {
                 custo e o <strong>prazo estimado de entrega</strong> antes de você
                 confirmar o pedido.
               </p>
+              <p className="mt-2">
+                O frete é pago pela cliente em <strong>qualquer valor de pedido</strong>,
+                inclusive a partir de R$ 199. Não trabalhamos com frete grátis.
+              </p>
+            </div>
+
+            <div>
+              <h3 className="mb-2 text-lg font-semibold text-[#1A1A1A]">
+                Prazo de entrega
+              </h3>
+              <p>
+                Depois que o pagamento é confirmado, separamos e postamos o seu
+                pedido. O prazo que aparece quando você calcula o CEP é{" "}
+                <strong>só o do transporte</strong>, contado a partir da postagem.
+                O prazo total é a postagem mais o transporte.
+              </p>
+            </div>
+
+            <div>
+              <h3 className="mb-2 text-lg font-semibold text-[#1A1A1A]">
+                Retirada grátis em Nova Friburgo – RJ
+              </h3>
+              <p>
+                Se preferir, retire o pedido sem custo na nossa fábrica:{" "}
+                <strong>Avenida Hamburgo, 323 — Mury, Nova Friburgo – RJ</strong>,
+                de segunda a sexta, das 8h às 16h. Escolha &quot;Retirar na
+                fábrica&quot; no checkout e avise pelo WhatsApp o horário em que
+                vai buscar. Na retirada o pedido não é enviado: você busca
+                pessoalmente.
+              </p>
+            </div>
+
+            <div>
+              <h3 className="mb-2 text-lg font-semibold text-[#1A1A1A]">
+                Desconto no Pix
+              </h3>
+              <p>
+                No Pix você tem <strong>5% de desconto sobre o valor das peças</strong>.
+                O desconto não vale sobre o frete.
+              </p>
             </div>
 
             <div>

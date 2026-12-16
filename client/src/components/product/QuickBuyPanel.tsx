@@ -1,5 +1,6 @@
 "use client";
 
+import { nomeCor } from "@/src/utils/nomeCor";
 import { useEffect, useRef, useState } from "react";
 import { Check, Minus, Plus, X } from "lucide-react";
 import { useCart } from "@/src/hooks/cart/useCart";
@@ -196,7 +197,7 @@ export function QuickBuyPanel({
         // escolhido cor e tamanho.
         trackAddToCartAnalytics(product, qty);
         registrar("add_to_cart", { productId: product.id });
-        const label = needColor ? `${qty}x ${size} · ${color}` : `${qty}x ${size}`;
+        const label = needColor ? `${qty}x ${size} · ${nomeCor(color)}` : `${qty}x ${size}`;
         setAdded((a) => [...a, { id: Date.now(), label }]);
         // NÃO fecha: reseta a seleção e volta pronto pra próxima escolha.
         setSize("");
@@ -285,7 +286,7 @@ export function QuickBuyPanel({
                                         onClick={() => selectColor(c)}
                                         className={chip(c, color === c, true)}
                                     >
-                                        {c}
+                                        {nomeCor(c)}
                                     </button>
                                 ))}
                                 {manyColors && !query.trim() && (

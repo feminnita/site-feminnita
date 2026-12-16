@@ -69,6 +69,7 @@ export function PriceBlock({
                     <span className="mb-3 text-sm text-gray-600">
                         compras a partir de {MIN_ORDER_LABEL} ·{" "}
                         <span className="font-semibold text-green-600">{formatBRL(pixFromPrice(atacado))} no PIX</span>
+                        {" "}· ou {installments}x de {formatBRL(atacado / installments)} sem juros
                         {pecasAtacado > 1 && (
                             <span className="mt-1 block font-medium text-gray-800">
                                 Leve {pecasAtacado} peças = {formatBRL((pecasAtacado * atacadoCents) / 100)} no atacado

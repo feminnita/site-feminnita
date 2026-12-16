@@ -1,5 +1,6 @@
 "use client";
 
+import { nomeCor } from "@/src/utils/nomeCor";
 import { Heart } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -214,7 +215,7 @@ export function ProductCard({
                     </h3>
                 </Link>
                 {colorLabel && (
-                    <p className="text-xs text-gray-500">Cor: {colorLabel}</p>
+                    <p className="text-xs text-gray-500">Cor: {nomeCor(colorLabel)}</p>
                 )}
 
                 {/* Cores como BOLINHAS (foto da cor quando existir) — clicar troca a foto (B2). */}
@@ -228,7 +229,7 @@ export function ProductCard({
                                 <button
                                     key={c}
                                     type="button"
-                                    title={c}
+                                    title={nomeCor(c)}
                                     aria-label={`Cor ${c}`}
                                     aria-pressed={active}
                                     onClick={(e) => {

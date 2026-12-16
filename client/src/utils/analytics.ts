@@ -25,6 +25,13 @@ function toGA4Item(item: CartItem) {
     };
 }
 
+// 16/12: o catálogo da Meta (feed.xml) e o do TikTok identificam a peça pelo
+// CÓDIGO ("97900"); os eventos mandavam o id do banco (UUID) e o match com o
+// catálogo era 0%. Item de carrinho antigo sem código cai no id, como antes.
+function idCatalogo(x: { id: string; code?: string | null }): string {
+    return String(x.code || x.id);
+}
+
 export function trackViewItemAnalytics(product: StoreProduct): void {
     gtag("view_item", {
         currency: "BRL",
@@ -40,7 +47,7 @@ export function trackViewItemAnalytics(product: StoreProduct): void {
     });
 
     fbq("ViewContent", {
-        content_ids: [product.id],
+        content_ids: [idCatalogo(product)],
         content_type: "product",
         value: product.pixPrice,
         currency: "BRL",
@@ -50,7 +57,7 @@ export function trackViewItemAnalytics(product: StoreProduct): void {
     // Sem produto visto e sem carrinho, ele otimiza sem enxergar o topo do funil —
     // e e justamente ai que o publico de remarketing se forma.
     ttq("ViewContent", {
-        content_ids: [product.id],
+        content_ids: [idCatalogo(product)],
         content_type: "product",
         value: product.pixPrice,
         currency: "BRL",
@@ -75,14 +82,14 @@ export function trackAddToCartAnalytics(
     });
 
     fbq("AddToCart", {
-        content_ids: [product.id],
+        content_ids: [idCatalogo(product)],
         content_type: "product",
         value: product.pixPrice * quantity,
         currency: "BRL",
     });
 
     ttq("AddToCart", {
-        content_ids: [product.id],
+        content_ids: [idCatalogo(product)],
         content_type: "product",
         value: product.pixPrice * quantity,
         currency: "BRL",
@@ -104,7 +111,7 @@ export function trackBeginCheckout(items: CartItem[], value: number): void {
         // content_ids faltava aqui, embora o Purchase ja mandasse: sem ele o
         // Meta nao liga o checkout ao produto do catalogo, e o remarketing
         // dinamico nao tem o que mostrar de volta.
-        content_ids: items.map((i) => i.id),
+        content_ids: items.map(idCatalogo),
         content_type: "product",
         value,
         currency: "BRL",
@@ -155,7 +162,7 @@ export function trackPurchase(
         items: items.map(toGA4Item),
     });
     fbq("Purchase", {
-        content_ids: items.map((i) => i.id),
+        content_ids: items.map(idCatalogo),
         content_type: "product",
         value,
         currency: "BRL",
@@ -163,7 +170,7 @@ export function trackPurchase(
         num_items: items.reduce((soma, i) => soma + i.quantity, 0),
     });
     ttq("PlaceAnOrder", {
-        content_ids: items.map((i) => i.id),
+        content_ids: items.map(idCatalogo),
         value,
         currency: "BRL",
     });

@@ -1,5 +1,6 @@
 "use client";
 
+import { nomeCor } from "@/src/utils/nomeCor";
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { X } from "lucide-react";
@@ -61,13 +62,13 @@ function EstampaThumb({ color, photo, isSelected, onSelect }: ThumbProps) {
                 onClick={() => onSelect(color)}
                 aria-pressed={isSelected}
                 aria-label={`Estampa ${color}`}
-                title={color}
+                title={nomeCor(color)}
                 className={`flex min-h-[40px] min-w-[72px] max-w-[160px] items-center justify-center rounded-full border px-4 py-2 text-center text-[12px] leading-tight transition-all ${isSelected
                         ? "border-[#000000] bg-[#000000]/5 font-semibold text-[#000000] ring-1 ring-[#000000]"
                         : "border-gray-300 text-gray-700 hover:border-gray-500"
                     }`}
             >
-                {color}
+                {nomeCor(color)}
             </button>
         );
     }
@@ -78,7 +79,7 @@ function EstampaThumb({ color, photo, isSelected, onSelect }: ThumbProps) {
             onClick={() => onSelect(color)}
             aria-pressed={isSelected}
             aria-label={`Estampa ${color}`}
-            title={color}
+            title={nomeCor(color)}
             className="group flex w-[72px] flex-col items-center gap-1 text-center"
         >
             <span
@@ -108,7 +109,7 @@ function EstampaThumb({ color, photo, isSelected, onSelect }: ThumbProps) {
                 className={`line-clamp-2 w-full text-[11px] leading-tight ${isSelected ? "font-semibold text-[#000000]" : "text-gray-600"
                     }`}
             >
-                {color}
+                {nomeCor(color)}
             </span>
         </button>
     );
@@ -162,7 +163,7 @@ export function ColorSelector({
         <div>
             <label className="mb-3 block text-sm font-medium">
                 Cor:{" "}
-                <span className="font-normal text-gray-600">{selectedColor}</span>
+                <span className="font-normal text-gray-600">{nomeCor(selectedColor)}</span>
             </label>
 
             {/* Grade de miniaturas. Ao expandir no desktop, rola por dentro (max-height)
