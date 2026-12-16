@@ -43,7 +43,8 @@ function BuscaContent() {
             s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
         const palavras = semAcento(searchTerm).split(/\s+/).filter(Boolean);
         const achados = allProducts.filter((p) => {
-            const texto = semAcento(`${p.name} ${p.code ?? ""} ${p.category}`);
+            // 16/12: a cor também conta ("pijama nuvem", "blusa tulipa").
+            const texto = semAcento(`${p.name} ${p.code ?? ""} ${p.category} ${(p.colors ?? []).join(" ")}`);
             return palavras.every((w) => texto.includes(w));
         });
         setResults(achados);

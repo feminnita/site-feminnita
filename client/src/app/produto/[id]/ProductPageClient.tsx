@@ -51,6 +51,7 @@ export default function ProductPageClient({
         setSelectedSize,
         quantity,
         setQuantity,
+        maxQty,
         isFavorite,
         setIsFavorite,
         stickyVisible,
@@ -211,7 +212,7 @@ export default function ProductPageClient({
                                     />
                                 </div>
 
-                                <QuantitySelector quantity={quantity} onChange={setQuantity} />
+                                <QuantitySelector quantity={quantity} onChange={setQuantity} max={maxQty} />
 
                                 <ProductActions
                                     ctaRef={mainCTARef}

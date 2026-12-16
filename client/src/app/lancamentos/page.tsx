@@ -6,7 +6,7 @@ import { MarkerListing } from "../../components/catalog/MarkerListing";
 export const metadata: Metadata = {
   title: "Lançamentos",
   description:
-    "Lançamentos Armmís: as novidades em pijamas e moda íntima, direto da fábrica. Compre a partir de 1 peça; acima de R$ 199, preço de atacado.",
+    "Lançamentos Armmís: as novidades em pijamas e moda íntima, direto da fábrica. Compre a partir de 1 peça; a partir de R$ 199, preço de atacado.",
   alternates: { canonical: "/lancamentos" },
 };
 

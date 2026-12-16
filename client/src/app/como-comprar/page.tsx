@@ -5,7 +5,7 @@ import { TEXTO_PARCELAMENTO } from "@/src/lib/parcelamento";
 export const metadata: Metadata = {
   title: "Como Comprar",
   description:
-    "Passo a passo para comprar na Armmís — a partir de 1 peça; acima de R$ 199, preço de atacado.",
+    "Passo a passo para comprar na Armmís — a partir de 1 peça; a partir de R$ 199, preço de atacado.",
 };
 
 export default function ComoComprarPage() {

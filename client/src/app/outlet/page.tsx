@@ -12,7 +12,7 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   title: "Outlet",
   description:
-    "Outlet Armmís: pijamas e moda íntima com preço de saída, direto da fábrica. Compre a partir de 1 peça; acima de R$ 199, preço de atacado.",
+    "Outlet Armmís: pijamas e moda íntima com preço de saída, direto da fábrica. Compre a partir de 1 peça; a partir de R$ 199, preço de atacado.",
   alternates: { canonical: "/outlet" },
 };
 

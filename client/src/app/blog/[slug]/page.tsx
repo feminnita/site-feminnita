@@ -118,7 +118,7 @@ export default async function ArtigoPage({
                             Quer comprar para revender?
                         </p>
                         <p className="mb-5 text-sm text-gray-600">
-                            Direto da fábrica. Compre a partir de 1 peça; acima de R$ 199, preço de atacado.
+                            Direto da fábrica. Compre a partir de 1 peça; a partir de R$ 199, preço de atacado.
                         </p>
                         <Link
                             href="/produtos"

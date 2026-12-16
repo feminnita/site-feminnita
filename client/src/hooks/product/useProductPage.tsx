@@ -204,6 +204,13 @@ export function useProductPage(
         toast.success(`${quantity}x adicionado ao carrinho!`);
     };
 
+    // 16/12 (auditoria): o "+" passava do estoque e só travava ao adicionar.
+    // Limite = estoque do tamanho+cor escolhidos (null = sem variação / sem tamanho).
+    const maxQty = selectedSize ? availableFor(selectedSize, selectedColor) : null;
+    useEffect(() => {
+        if (maxQty !== null && maxQty > 0 && quantity > maxQty) setQuantity(maxQty);
+    }, [maxQty, quantity]);
+
     const displayImages = product ? getDisplayImages(product, selectedColor) : [];
 
     // Esgotado (link direto/Google) vale SÓ quando o produto TEM variações e TODAS
@@ -231,6 +238,7 @@ export function useProductPage(
         setSelectedSize,
         quantity,
         setQuantity,
+        maxQty,
         isFavorite,
         setIsFavorite,
         stickyVisible,

@@ -59,9 +59,16 @@ export function RelatedSections({ productId, categoryId }: Props) {
                         p.stock > 0,
                 );
 
-                // "Complete seu pedido": categorias DIFERENTES da atual, diversificando
+                // 16/12 (auditoria): página de blusa sugeria pijama. "Complete seu pedido"
+                // fica na MESMA LINHA: blusa com blusa; moda de dormir com moda de dormir.
+                const linha = (p?: StoreProduct) => (/blusa/i.test(p?.category ?? "") ? "blusa" : "dormir");
+                const linhaAtual = linha(all.find((p) => p.id === productId));
+                const daLinha = pool.filter((p) => linha(p) === linhaAtual);
+                // Categorias DIFERENTES da atual (dentro da linha), diversificando
                 // por category_id (round-robin) pra não vir 6 da mesma categoria.
-                const others = pool.filter((p) => p.category_id !== categoryId);
+                // A linha de blusa é uma categoria só: aí vale a mesma categoria.
+                const outrasCats = daLinha.filter((p) => p.category_id !== categoryId);
+                const others = outrasCats.length >= 4 ? outrasCats : daLinha;
                 const byCategory = new Map<string, StoreProduct[]>();
                 for (const p of others) {
                     const key = p.category_id ?? "__none__";

@@ -16,7 +16,7 @@ export const revalidate = 60;
 export const metadata: Metadata = {
     title: "Todos os Produtos",
     description:
-        "Toda a coleção Armmís: pijamas, camisolas, short doll e moda íntima, direto da fábrica. Compre a partir de 1 peça. Acima de R$ 199, preço de atacado.",
+        "Toda a coleção Armmís: pijamas, camisolas, short doll e moda íntima, direto da fábrica. Compre a partir de 1 peça. A partir de R$ 199, preço de atacado.",
     alternates: { canonical: "/produtos" },
     openGraph: {
         title: "Todos os Produtos | Armmís",
