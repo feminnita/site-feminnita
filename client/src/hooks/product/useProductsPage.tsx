@@ -60,7 +60,7 @@ export function useProductsPage() {
     }, [searchParams]);
 
     // Tamanhos agrupados case-insensitive e em ordem de vestuário (groupSizes).
-    const availableSizes = groupSizes(allProducts.flatMap((p) => p.sizes));
+    const availableSizes = groupSizes(allProducts.flatMap((p) => p.availableSizes ?? p.sizes));
 
     const facets: CatalogFacets = {
         colors: [],

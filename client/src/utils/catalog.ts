@@ -1,4 +1,13 @@
 import type { StoreProduct } from "../types/product/products";
+import { productPrices } from "./varejoAtacado";
+
+// 16/12 (auditoria do site): ordenar e filtrar pelo preço que o CARD mostra (atacado),
+// não pelo pixPrice — que é o Pix do preço cheio (o "de" riscado) e embaralhava a ordem.
+const precoDoCard = (p: StoreProduct) => productPrices(p).atacado;
+
+// 16/12: filtro de tamanho só pelo que tem estoque (availableSizes); antes mantinha na
+// grade produto com o tamanho cadastrado mas zerado.
+const tamanhosComEstoque = (p: StoreProduct) => p.availableSizes ?? p.sizes;
 import type {
     CatalogFacets,
     ProductFilters,
@@ -121,14 +130,14 @@ export function filterProducts(
         if (
             effectiveSizes.length > 0 &&
             !effectiveSizes.some((size) =>
-                product.sizes.some(
+                tamanhosComEstoque(product).some(
                     (ps) => ps.toUpperCase() === size.toUpperCase(),
                 ),
             )
         )
             return false;
 
-        if (product.pixPrice > filters.maxPrice) return false;
+        if (precoDoCard(product) > filters.maxPrice) return false;
 
         return true;
     });
@@ -142,11 +151,11 @@ export function sortProducts(
 
     switch (sort) {
         case "price-asc":
-            sorted.sort((a, b) => a.pixPrice - b.pixPrice);
+            sorted.sort((a, b) => precoDoCard(a) - precoDoCard(b));
             break;
 
         case "price-desc":
-            sorted.sort((a, b) => b.pixPrice - a.pixPrice);
+            sorted.sort((a, b) => precoDoCard(b) - precoDoCard(a));
             break;
 
         case "name":

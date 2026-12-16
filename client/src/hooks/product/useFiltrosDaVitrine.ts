@@ -17,7 +17,7 @@ export function useFiltrosDaVitrine(products: StoreProduct[]) {
     const [sort, setSort] = useState<SortOption>("relevance");
 
     const availableSizes = useMemo(
-        () => groupSizes(products.flatMap((p) => p.sizes)),
+        () => groupSizes(products.flatMap((p) => p.availableSizes ?? p.sizes)),
         [products],
     );
 
