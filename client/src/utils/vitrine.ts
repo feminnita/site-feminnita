@@ -80,14 +80,11 @@ export function abrirCoresEmCards(produtos: StoreProduct[]): CardDeVitrine[] {
 // cards, e isso pede paginacao antes — e outra conversa.
 //
 // Vale para a aba e para tudo abaixo dela (uma filha de Masculino tambem abre).
-const CATEGORIAS_ABERTAS_POR_COR = [
-    "masculino",
-    "blusa",
-    "robe",
-    "lingerie",
-    "senhoras",
-    "plus size",
-];
+// 16/12 (Chris, auditoria): "um card por produto pai, com as cores como variação
+// embaixo dele" — Blusas mostrava 105 cards para 16 modelos e a revendedora não
+// enxergava o mix. Nenhuma aba abre mais por cor; a lista fica vazia para voltar
+// fácil se um dia ela quiser uma aba aberta por cor de novo.
+const CATEGORIAS_ABERTAS_POR_COR: string[] = [];
 
 export function abrePorCor(
     categoria: CategoryRow | null,

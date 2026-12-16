@@ -37,9 +37,9 @@ export default function ComoComprarPage() {
                 <strong>Monte o seu pedido.</strong> Navegue pelas categorias,
                 escolha os modelos, tamanhos e cores e adicione ao carrinho. Dá
                 para comprar a partir de 1 peça: abaixo de <strong>R$ 199</strong>{" "}
-                vale o preço de varejo e o frete é pago; de R$ 199 para cima,
-                somando as peças pelo preço de atacado, todas as peças saem no
-                preço de atacado.
+                vale o preço de varejo; de R$ 199 para cima, somando as peças
+                pelo preço de atacado, todas as peças saem no preço de atacado.
+                O frete é calculado pelo seu CEP em qualquer valor de pedido.
               </li>
               <li>
                 <strong>Revise o carrinho.</strong> Confira as peças, as
