@@ -9,6 +9,9 @@ import { CategoryBanner } from "../category/CategoryBanner";
 import type { CategoryBanner as CategoryBannerType } from "../../types/banners/banners";
 import type { StoreProduct } from "../../types/product/products";
 import { useEffect, useState } from "react";
+import { FilterBar } from "./FilterBar";
+import { ProductGridSelecton } from "../product/ProductCardSelecton";
+import { useFiltrosDaVitrine } from "../../hooks/product/useFiltrosDaVitrine";
 
 // Página de listagem por MARCADOR (flag). Mesma casca da listagem de categoria,
 // mas a fonte é a flag do produto (is_new / is_bestseller / is_outlet) em vez da
@@ -33,6 +36,7 @@ export function MarkerListing({
   const [products, setProducts] = useState<StoreProduct[]>([]);
   const [banner, setBanner] = useState<CategoryBannerType | null>(null);
   const [loading, setLoading] = useState(true);
+  const filtros = useFiltrosDaVitrine(products);
 
   useEffect(() => {
     let vivo = true;
@@ -62,17 +66,6 @@ export function MarkerListing({
     };
   }, [flag]);
 
-  if (loading) {
-    return (
-      <div className="min-h-screen">
-        <Header />
-        <div className="flex items-center justify-center py-32">
-          <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#000000] border-t-transparent" />
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="min-h-screen bg-white">
       <Header />
@@ -81,16 +74,32 @@ export function MarkerListing({
 
       <div className="container mx-auto px-4 py-8">
         <h1 className="mb-2 text-4xl font-light">{title}</h1>
-        <p className="mb-8 text-gray-600">
-          {products.length} {products.length === 1 ? "produto" : "produtos"}
-        </p>
 
-        {products.length > 0 ? (
-          <div className={PRODUCT_GRID}>
-            {products.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
+        {/* 16/12: carregando mostra o esqueleto com o título, como /produtos.
+            Antes era a tela inteira só com uma rodinha. */}
+        {loading ? (
+          <ProductGridSelecton count={6} />
+        ) : products.length > 0 ? (
+          <>
+            <FilterBar {...filtros.barra} />
+            {filtros.filtrados.length > 0 ? (
+              <div className={PRODUCT_GRID}>
+                {filtros.filtrados.map((product) => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
+              </div>
+            ) : (
+              <div className="py-16 text-center text-gray-400">
+                <p className="text-xl">Nenhum produto com esses filtros</p>
+                <button
+                  onClick={filtros.clearAll}
+                  className="mt-4 rounded-xl bg-[#000000] px-6 py-2.5 text-sm text-white transition-colors hover:bg-[#262626]"
+                >
+                  Limpar filtros
+                </button>
+              </div>
+            )}
+          </>
         ) : (
           <div className="py-16 text-center text-gray-400">
             <p className="text-xl">Nenhum produto disponível no momento</p>

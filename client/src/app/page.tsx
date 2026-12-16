@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Header } from "../components/layout/Header";
 import { HeroCarousel } from "../components/home/HeroCarousel";
 import { Vitrine } from "../components/home/Vitrine";
@@ -23,6 +24,10 @@ const SITE_URL =
 
 // home renderizada por request: reflete Hero/Banners/títulos na hora, sem esperar publish
 export const dynamic = "force-dynamic";
+
+// A home e o endereco oficial dela mesma (utm de campanha, barra final, www x
+// sem www). Ate 16/12 isto ficava no layout raiz e vazava para todas as paginas.
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 // Só entra na vitrine produto ATIVO e COM FOTO — evita o quadrado bege da home.
 function hasPhoto(p: StoreProduct): boolean {
