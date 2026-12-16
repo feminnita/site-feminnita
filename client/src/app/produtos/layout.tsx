@@ -1,4 +1,9 @@
 import type { Metadata } from "next";
+import { CatalogoDaPagina } from "../../components/catalog/CatalogoDaPagina";
+import { fetchProductsServer } from "../../services/productsService";
+
+// 16/12: a pagina refaz o HTML com o catalogo a cada 60 s (cache do servidor).
+export const revalidate = 60;
 
 // A pagina de produtos e "use client" (tem filtro, busca e ordenacao no estado),
 // e componente client nao pode exportar metadata. Por isso o title dela mora
@@ -24,10 +29,16 @@ export const metadata: Metadata = {
     },
 };
 
-export default function ProdutosLayout({
+export default async function ProdutosLayout({
     children,
 }: {
     children: React.ReactNode;
 }) {
-    return children;
+    const catalogo = await fetchProductsServer();
+    return (
+        <>
+            <CatalogoDaPagina catalogo={catalogo} />
+            {children}
+        </>
+    );
 }

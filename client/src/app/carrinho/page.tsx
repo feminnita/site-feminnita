@@ -24,6 +24,7 @@ import Link from "next/link";
 export default function CartPage() {
     const {
         items,
+        ready,
         add,
         remove,
         setQuantity,
@@ -163,6 +164,27 @@ export default function CartPage() {
     const totalPix =
         (Math.round(total * 100) - Math.round(Math.round(total * 100) * PIX_DISCOUNT_RATE)) / 100;
     const itensSelecionados = items.filter(isSelected);
+
+    // 16/12: antes de ler o carrinho guardado (navegador ou conta) a lista vem
+    // vazia por um instante — a tela dizia "Seu carrinho está vazio" para quem
+    // tinha peças. Até ler, mostra só o topo e um bloco carregando.
+    if (items.length === 0 && !ready) {
+        return (
+            <div className="min-h-screen bg-gray-50">
+                <header className="border-b bg-white py-4">
+                    <div className="container mx-auto px-4">
+                        <Link href="/" aria-label="Armmís">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src="/logo-armmis.png" alt="Armmís" width={980} height={219} className="h-6 w-auto" />
+                        </Link>
+                    </div>
+                </header>
+                <div className="container mx-auto px-4 py-16">
+                    <div className="mx-auto h-40 max-w-2xl animate-pulse rounded-lg bg-gray-100" />
+                </div>
+            </div>
+        );
+    }
 
     if (items.length === 0) {
         return (
