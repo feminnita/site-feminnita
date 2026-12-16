@@ -1,6 +1,6 @@
 import { effectivePrice, hasActiveSale, pixFromPrice } from "../../utils/pricing";
 import type { PriceBlockProps } from "../../types/product/products";
-import { MIN_ORDER_LABEL, formatBRL } from "../../lib/minOrder";
+import { MIN_ORDER, MIN_ORDER_LABEL, formatBRL } from "../../lib/minOrder";
 import { productPrices } from "../../utils/varejoAtacado";
 import { ContagemRegressiva } from "./ContagemRegressiva";
 import { EtiquetaPromo } from "./EtiquetaPromo";
@@ -49,6 +49,10 @@ export function PriceBlock({
     // 16/12 (Chris): preço "de" riscado só no Outlet; fora dele vale só o preço de venda.
     const riscado = isOutlet && price > varejo;
     const installmentValue = onSale || temVarejo ? varejo / installments : installmentPrice;
+    // 16/12 (Chris): conta de incentivo — menor nº de peças deste produto cuja
+    // soma pelo atacado chega ao MIN_ORDER (em centavos, como o servidor).
+    const atacadoCents = Math.round(atacado * 100);
+    const pecasAtacado = atacadoCents > 0 ? Math.ceil(Math.round(MIN_ORDER * 100) / atacadoCents) : 0;
 
     return (
         <div className="border-b border-t py-4">
@@ -65,6 +69,12 @@ export function PriceBlock({
                     <span className="mb-3 text-sm text-gray-600">
                         compras a partir de {MIN_ORDER_LABEL} ·{" "}
                         <span className="font-semibold text-green-600">{formatBRL(pixFromPrice(atacado))} no PIX</span>
+                        {pecasAtacado > 1 && (
+                            <span className="mt-1 block font-medium text-gray-800">
+                                Leve {pecasAtacado} peças = {formatBRL((pecasAtacado * atacadoCents) / 100)} no atacado
+                                <span className="font-normal text-gray-500"> (misture cores e tamanhos)</span>
+                            </span>
+                        )}
                     </span>
 
                     <span className="text-2xl font-bold sm:text-3xl">Varejo</span>

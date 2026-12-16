@@ -15,7 +15,35 @@ export async function fetchProducts(options?: {
     if (options?.limit) params.set("limit", String(options.limit));
     if (options?.q) params.set("q", options.q);
 
+    // Catalogo completo que veio junto com a pagina: usa uma vez, sem esperar a API.
+    if (!options && catalogoDaPagina) {
+        const lista = catalogoDaPagina;
+        catalogoDaPagina = null;
+        return lista;
+    }
+
     return (await apiGet<StoreProduct[]>(`/api/store/products?${params}`)) ?? [];
+}
+
+// 16/12: as vitrines (/produtos, /busca) so pediam o catalogo a API DEPOIS que a
+// pagina abria no celular — mais 1 a 4 s de esqueleto cinza para quem chegava
+// pelo anuncio. Agora o servidor ja manda o catalogo junto com a pagina (cache
+// de 60 s, como a pagina do produto) e a 1a busca do navegador usa ele.
+// Vale UMA vez: a proxima busca (outra pagina, carrinho) vai a API como antes.
+let catalogoDaPagina: StoreProduct[] | null = null;
+
+export function usarCatalogoDaPagina(lista: StoreProduct[]): void {
+    catalogoDaPagina = lista;
+}
+
+// Versao do SERVIDOR (60 s de cache). null = API fora: a pagina cai no jeito
+// antigo (busca no navegador) em vez de guardar uma vitrine vazia no cache.
+export async function fetchProductsServer(options?: {
+    flag?: "is_new" | "is_bestseller" | "is_outlet";
+}): Promise<StoreProduct[] | null> {
+    const params = new URLSearchParams();
+    if (options?.flag) params.set("flag", options.flag);
+    return apiGet<StoreProduct[]>(`/api/store/products?${params}`, 60);
 }
 
 export async function fetchProduct(idOrSlug: string): Promise<StoreProduct | null> {

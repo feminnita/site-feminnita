@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from 'sonner';
 import { useCart } from "../../hooks/cart/useCart";
 import { fetchProductStock, fetchProducts } from "../../services/productsService";
@@ -9,10 +9,12 @@ import { PromoTag } from "../../components/product/PriceBlock";
 import { ReposicaoTag } from "../../components/product/ReposicaoTag";
 import { effectivePrice } from "../../utils/pricing";
 import { isSelected } from "../../utils/cart";
-import { priceMode, unitPriceIn } from "../../utils/varejoAtacado";
+import { getDisplayImages } from "../../utils/product";
+import { missingForWholesale, priceMode, unitPriceIn } from "../../utils/varejoAtacado";
 import { PIX_DISCOUNT_RATE } from "../../utils/pricing";
 import { MinOrderStatus } from "../../components/common/MinOrderBar";
 import { CartFrete } from "../../components/cart/CartFrete";
+import { CartSugestoes, sugerirParaCompletar } from "../../components/cart/CartSugestoes";
 import type { CartItem } from "../../types/cart/cart";
 import type { SkuStock, StoreProduct } from "../../types/product/products";
 import { AlertCircle, ShoppingBag, Trash2 } from "lucide-react";
@@ -22,6 +24,7 @@ import Link from "next/link";
 export default function CartPage() {
     const {
         items,
+        ready,
         add,
         remove,
         setQuantity,
@@ -47,12 +50,16 @@ export default function CartPage() {
         return () => { vivo = false; };
     }, []);
     const porId = useMemo(() => new Map(catalogo.map((p) => [p.id, p])), [catalogo]);
+    // 16/12 (Chris): "complete seu pedido" — peças da mesma linha para chegar ao atacado.
+    const sugestoes = useMemo(() => sugerirParaCompletar(items, catalogo), [catalogo, items]);
+    const faltaParaAtacado = missingForWholesale(selectedItems);
     const ofertas = useMemo(() => {
-        const noCarrinho = new Set(items.map((i: CartItem) => i.id));
-        const comEtiqueta = catalogo.filter((p) => (p.promo || p.reposicao) && !noCarrinho.has(p.id));
+        // Nem o que está no carrinho nem o que já aparece nas sugestões (card repetido).
+        const fora = new Set([...items.map((i: CartItem) => i.id), ...sugestoes.map((p) => p.id)]);
+        const comEtiqueta = catalogo.filter((p) => (p.promo || p.reposicao) && !fora.has(p.id));
         // promoção especial primeiro (é a que tem prazo), depois reposição
         return [...comEtiqueta.filter((p) => p.promo), ...comEtiqueta.filter((p) => !p.promo)].slice(0, 4);
-    }, [catalogo, items]);
+    }, [catalogo, items, sugestoes]);
     const pctDe = (p: StoreProduct) => {
         const ef = effectivePrice(p.price, p.salePrice, p.saleStart, p.saleEnd);
         return p.price > 0 ? Math.round((1 - ef / p.price) * 100) : 0;
@@ -107,16 +114,41 @@ export default function CartPage() {
         return null;
     };
 
+    // 16/12 (auditoria): o "Desfazer" chamava o add() da renderização ANTERIOR à
+    // remoção — somava a peça ao carrinho velho (quantidade dobrada) e perdia o
+    // que mudou depois. Com a referência, desfaz sobre o carrinho de agora.
+    const addRef = useRef(add);
+    useEffect(() => {
+        addRef.current = add;
+    });
+
     const handleRemove = (index: number) => {
         const removed = items[index];
         remove(index);
-        toast("Item removido do carrinho", {
+        // 16/12 (auditoria): o aviso "item removido" ficava preso na tela (o
+        // sonner pausa o tempo enquanto o dedo/mouse está sobre a lista de avisos,
+        // e no celular essa "passagem" não termina). Fechamento garantido no prazo.
+        const id = toast("Item removido do carrinho", {
             duration: 5000,
             action: {
                 label: "Desfazer",
-                onClick: () => add(removed),
+                onClick: () => addRef.current(removed),
             },
         });
+        setTimeout(() => toast.dismiss(id), 5500);
+    };
+
+    // 16/12 (auditoria): a miniatura mostrava a capa do produto (ex. a estampa
+    // azul) para um item de outra cor. Usa a foto DA COR do item — colorImages
+    // do catálogo (carrinho logado só traz a capa) ou o que veio junto do item.
+    const fotoDoItem = (item: CartItem): string => {
+        const colorImages =
+            porId.get(item.id)?.colorImages ??
+            (item as CartItem & { colorImages?: Record<string, string[]> }).colorImages;
+        return (
+            getDisplayImages({ images: item.images ?? [], colorImages: colorImages ?? {} }, item.selectedColor)[0] ||
+            "/placeholder.png"
+        );
     };
 
     const hasBlockingIssue = items.some(
@@ -132,6 +164,27 @@ export default function CartPage() {
     const totalPix =
         (Math.round(total * 100) - Math.round(Math.round(total * 100) * PIX_DISCOUNT_RATE)) / 100;
     const itensSelecionados = items.filter(isSelected);
+
+    // 16/12: antes de ler o carrinho guardado (navegador ou conta) a lista vem
+    // vazia por um instante — a tela dizia "Seu carrinho está vazio" para quem
+    // tinha peças. Até ler, mostra só o topo e um bloco carregando.
+    if (items.length === 0 && !ready) {
+        return (
+            <div className="min-h-screen bg-gray-50">
+                <header className="border-b bg-white py-4">
+                    <div className="container mx-auto px-4">
+                        <Link href="/" aria-label="Armmís">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src="/logo-armmis.png" alt="Armmís" width={980} height={219} className="h-6 w-auto" />
+                        </Link>
+                    </div>
+                </header>
+                <div className="container mx-auto px-4 py-16">
+                    <div className="mx-auto h-40 max-w-2xl animate-pulse rounded-lg bg-gray-100" />
+                </div>
+            </div>
+        );
+    }
 
     if (items.length === 0) {
         return (
@@ -192,6 +245,10 @@ export default function CartPage() {
 
                         {items.map((item: CartItem, index: number) => {
                             const issue = stockIssue(item);
+                            // 16/12 (auditoria): o "+" deixava passar do estoque e só
+                            // depois aparecia o aviso. Agora para no disponível.
+                            const disponivel = availableFor(item);
+                            const noLimite = disponivel !== null && item.quantity >= disponivel;
 
                             return (
                                 <div
@@ -211,7 +268,7 @@ export default function CartPage() {
 
                                     <div className="relative mx-auto h-32 w-24 flex-shrink-0 overflow-hidden rounded bg-gray-100 sm:mx-0">
                                         <Image
-                                            src={item.images?.[0] || "/placeholder.png"}
+                                            src={fotoDoItem(item)}
                                             alt={item.name}
                                             fill
                                             // 02/12: sem "sizes" o next/image pedia a foto em 1920 px
@@ -275,8 +332,11 @@ export default function CartPage() {
                                             </button>
                                             <span className="w-8 text-center">{item.quantity}</span>
                                             <button
-                                                onClick={() => setQuantity(index, item.quantity + 1)}
-                                                className="h-8 w-8 rounded border hover:bg-gray-100"
+                                                onClick={() => !noLimite && setQuantity(index, item.quantity + 1)}
+                                                disabled={noLimite}
+                                                aria-label="Aumentar"
+                                                title={noLimite ? `Só ${disponivel} disponíve${disponivel === 1 ? "l" : "is"}` : undefined}
+                                                className="h-8 w-8 rounded border hover:bg-gray-100 disabled:cursor-not-allowed disabled:text-gray-300 disabled:hover:bg-transparent"
                                             >
                                                 +
                                             </button>
@@ -290,6 +350,8 @@ export default function CartPage() {
                                 </div>
                             );
                         })}
+
+                        <CartSugestoes sugestoes={sugestoes} faltaParaAtacado={faltaParaAtacado} />
 
                         {ofertas.length > 0 && (
                             <section className="mt-8 rounded-lg border bg-white p-4 sm:p-6">

@@ -266,15 +266,19 @@ export default function CheckoutPage() {
     // 02/12: CEP calculado no carrinho chega preenchido (e com rua/cidade pelo ViaCEP).
     // Endereço salvo da cliente logada tem prioridade; o CEP do carrinho só entra
     // quando o campo ainda está vazio.
+    // 16/12: o CEP entra NA HORA (e o frete já começa a ser cotado); rua e cidade
+    // chegam depois, quando o ViaCEP responder. Antes o CEP esperava o ViaCEP e o
+    // checkout abria uns segundos sem CEP e sem frete, com o total sem frete.
     const preencherCepSalvo = async () => {
         const salvo = lerCepSalvo();
         if (!salvo) return;
+        setForm((f) => (f.cep ? f : { ...f, cep: salvo })); // não passa por cima do que já tem
         const a = await lookup(salvo);
         setForm((f) => {
-            if (f.cep) return f; // a cliente já digitou ou veio do endereço salvo
+            // outro CEP (digitado ou do endereço salvo): o endereço é dele, não mexe
+            if (f.cep !== salvo) return f;
             return {
                 ...f,
-                cep: salvo,
                 street: f.street || a?.logradouro || "",
                 neighborhood: f.neighborhood || a?.bairro || "",
                 city: f.city || a?.cidade || "",
@@ -331,6 +335,14 @@ export default function CheckoutPage() {
     const total = Number(
         (subtotal + shippingCost - discount - couponDiscount).toFixed(2),
     );
+    // 16/12: sem frete escolhido o total da tela ainda não é o que vai ser cobrado.
+    // A tela diz que falta o frete e o botão de finalizar fica travado até ele vir.
+    const faltaFrete = !selectedShipping;
+    const brl = (v: number) =>
+        v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    // Valor da parcela no cartão: a mesma conta de `total` com o cartão escolhido
+    // (no cartão não entra o desconto do Pix). Só para MOSTRAR; quem cobra é o servidor.
+    const totalNoCartao = Number((subtotal + shippingCost - couponDiscount).toFixed(2));
 
     const calculateShipping = async (cep: string) => {
         setIsCalculatingShipping(true);
@@ -970,6 +982,7 @@ export default function CheckoutPage() {
                         <div className="flex items-center gap-2">
                             <span className="font-bold text-[#000000]">
                                 R$ {total.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
+                                {faltaFrete && <span className="font-normal text-amber-700"> + frete</span>}
                             </span>
                             {summaryOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                         </div>
@@ -1281,7 +1294,11 @@ export default function CheckoutPage() {
                                         id: "card" as const,
                                         Icon: CreditCard,
                                         title: "Cartão de crédito",
-                                        subtitle: `Parcelamento ${TEXTO_PARCELAMENTO}`,
+                                        // 16/12: com o valor da parcela (total com frete).
+                                        // Sem frete ainda não há valor certo para mostrar.
+                                        subtitle: faltaFrete
+                                            ? `Parcelamento ${TEXTO_PARCELAMENTO} (valor da parcela depois do frete)`
+                                            : `${MAX_PARCELAS}x de R$ ${brl(totalNoCartao / MAX_PARCELAS)} sem juros`,
                                     },
                                     {
                                         id: "boleto" as const,
@@ -1381,11 +1398,9 @@ export default function CheckoutPage() {
                                         >
                                             {Array.from({ length: MAX_PARCELAS }, (_, i) => i + 1).map((n) => (
                                                 <option key={n} value={String(n)}>
-                                                    {n}× de R${" "}
-                                                    {(total / n).toLocaleString("pt-BR", {
-                                                        minimumFractionDigits: 2,
-                                                    })}{" "}
-                                                    sem juros
+                                                    {/* sem o máximo de 2 casas saía "2× de R$ 33,175" */}
+                                                    {n}× de R$ {brl(total / n)} sem juros
+                                                    {faltaFrete ? " + frete" : ""}
                                                 </option>
                                             ))}
                                         </select>
@@ -1527,12 +1542,14 @@ export default function CheckoutPage() {
                                     </div>
                                     <div className="flex justify-between text-gray-600">
                                         <span>Frete</span>
-                                        <span>
+                                        <span className={faltaFrete ? "text-amber-700" : undefined}>
                                             {shippingCost === 0 && selectedShipping
                                                 ? "Grátis"
                                                 : selectedShipping
                                                     ? `R$ ${shippingCost.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`
-                                                    : "—"}
+                                                    : isCalculatingShipping
+                                                        ? "Calculando..."
+                                                        : "Calcule pelo CEP"}
                                         </span>
                                     </div>
                                     {discount > 0 && (
@@ -1558,31 +1575,41 @@ export default function CheckoutPage() {
                                         </div>
                                     )}
                                     <div className="flex justify-between border-t pt-2 text-lg font-bold">
-                                        <span>Total</span>
+                                        <span>{faltaFrete ? "Total sem frete" : "Total"}</span>
                                         <span className="text-[#000000]">
                                             R${" "}
                                             {total.toLocaleString("pt-BR", {
                                                 minimumFractionDigits: 2,
                                             })}
+                                            {faltaFrete && <span className="font-normal text-amber-700"> + frete</span>}
                                         </span>
                                     </div>
                                 </div>
 
                                 <button
                                     type="submit"
-                                    disabled={isProcessing}
+                                    disabled={isProcessing || faltaFrete}
                                     className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#000000] py-4 font-semibold text-white transition-colors hover:bg-[#262626] disabled:opacity-50"
                                 >
                                     {isProcessing ? (
                                         <>
                                             <Loader2 size={18} className="animate-spin" /> Processando...
                                         </>
+                                    ) : faltaFrete ? (
+                                        "Calcule o frete para finalizar"
                                     ) : (
                                         <>
                                             <Lock size={15} /> Finalizar Pedido
                                         </>
                                     )}
                                 </button>
+                                {faltaFrete && !isProcessing && (
+                                    <p className="text-center text-xs text-amber-700">
+                                        {isCalculatingShipping
+                                            ? "Calculando o frete..."
+                                            : "Calcule o frete: digite o CEP no endereço de entrega."}
+                                    </p>
+                                )}
 
                                 <p className="flex items-center justify-center gap-1 text-center text-xs text-gray-400">
                                     <Lock size={10} /> Pagamento 100% seguro e criptografado
@@ -1598,13 +1625,15 @@ export default function CheckoutPage() {
                     >
                         <button
                             type="submit"
-                            disabled={isProcessing}
+                            disabled={isProcessing || faltaFrete}
                             className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#000000] py-4 font-semibold text-white transition-transform active:scale-[0.98] disabled:opacity-50"
                         >
                             {isProcessing ? (
                                 <>
                                     <Loader2 size={18} className="animate-spin" /> Processando...
                                 </>
+                            ) : faltaFrete ? (
+                                "Calcule o frete para finalizar"
                             ) : (
                                 <>
                                     <Lock size={15} /> Finalizar — R${" "}
@@ -1612,9 +1641,11 @@ export default function CheckoutPage() {
                                 </>
                             )}
                         </button>
-                        {!selectedShipping && (
+                        {faltaFrete && !isProcessing && (
                             <p className="mt-1 text-center text-xs text-amber-600">
-                                Digite o CEP para calcular o frete
+                                {isCalculatingShipping
+                                    ? "Calculando o frete..."
+                                    : "Calcule o frete: digite o CEP no endereço de entrega"}
                             </p>
                         )}
                     </div>

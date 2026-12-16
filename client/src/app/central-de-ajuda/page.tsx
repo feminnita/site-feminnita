@@ -39,7 +39,7 @@ const links = [
 const faq = [
   {
     q: "Tem pedido mínimo?",
-    a: "Não: você compra a partir de 1 peça. Abaixo de R$ 199 vale o preço de varejo e o frete é pago; de R$ 199 para cima, somando as peças pelo preço de atacado, todas as peças do pedido saem no preço de atacado.",
+    a: "Não: você compra a partir de 1 peça. Abaixo de R$ 199 vale o preço de varejo; de R$ 199 para cima, somando as peças pelo preço de atacado, todas as peças do pedido saem no preço de atacado. O frete é calculado pelo seu CEP em qualquer valor de pedido.",
   },
   {
     q: "Quais formas de pagamento vocês aceitam?",
