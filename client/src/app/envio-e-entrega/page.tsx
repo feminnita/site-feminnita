@@ -84,7 +84,7 @@ export default function EnvioEEntregaPage() {
               <p>
                 Se preferir, retire o pedido sem custo na nossa fábrica:{" "}
                 <strong>Avenida Hamburgo, 323 — Mury, Nova Friburgo – RJ</strong>,
-                de segunda a sexta, das 8h às 16h. Escolha &quot;Retirar na
+                de segunda a quinta, das 8h às 17h, e na sexta, das 8h às 12h. Escolha &quot;Retirar na
                 fábrica&quot; no checkout e avise pelo WhatsApp o horário em que
                 vai buscar. Na retirada o pedido não é enviado: você busca
                 pessoalmente.
