@@ -176,7 +176,8 @@ export function ProductCard({
                         </span>
                     ) : onSale && product.isOutlet && (
                         <span className="absolute left-3 top-3 rounded-full bg-[#000000] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-white">
-                            Oferta
+                            {/* 16/12 (auditoria): "Outlet" explica o preço riscado fora da página do Outlet. */}
+                            Outlet
                         </span>
                     )}
 
