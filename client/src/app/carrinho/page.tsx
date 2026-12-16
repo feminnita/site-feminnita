@@ -1,5 +1,6 @@
 "use client";
 
+import { nomeCor } from "@/src/utils/nomeCor";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from 'sonner';
 import { useCart } from "../../hooks/cart/useCart";
@@ -281,7 +282,7 @@ export default function CartPage() {
                                     <div className="flex-1 space-y-2">
                                         <h3 className="font-medium">{item.name}</h3>
                                         <p className="text-sm text-gray-600">
-                                            Cor: {item.selectedColor}
+                                            Cor: {nomeCor(item.selectedColor)}
                                             {item.selectedSize ? ` · Tam: ${item.selectedSize}` : ""}
                                         </p>
                                         <p className="font-semibold">

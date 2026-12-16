@@ -48,7 +48,8 @@ export default function ComoComprarPage() {
               <li>
                 <strong>Informe o CEP de entrega.</strong> No checkout, o frete é
                 calculado por CEP e você vê o custo e o prazo estimado antes de
-                confirmar.
+                confirmar. Esse prazo é só o do transporte, contado depois da
+                postagem; em Nova Friburgo – RJ dá para retirar grátis na fábrica.
               </li>
               <li>
                 <strong>Escolha o pagamento.</strong> Você paga com{" "}

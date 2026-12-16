@@ -1,5 +1,7 @@
 export type CartItem = {
     id: string;
+    // Código do produto (ex. "97900"): é o id do catálogo da Meta/TikTok.
+    code?: string;
     name: string;
     images: string[];
     // Preço de ATACADO de 1 peça (o carrinho guarda sempre o atacado).
