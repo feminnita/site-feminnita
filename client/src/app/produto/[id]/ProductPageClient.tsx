@@ -162,6 +162,7 @@ export default function ProductPageClient({
                             saleEnd={product.saleEnd}
                             retailPrice={product.retailPrice}
                             promo={product.promo}
+                            isOutlet={product.isOutlet}
                             installments={product.installments}
                             installmentPrice={product.installmentPrice}
                         />

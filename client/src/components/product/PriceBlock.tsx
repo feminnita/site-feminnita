@@ -37,6 +37,7 @@ export function PriceBlock({
     installments,
     installmentPrice,
     promo,
+    isOutlet = false,
 }: PriceBlockProps) {
     const effective = effectivePrice(price, salePrice, saleStart, saleEnd);
     const onSale = hasActiveSale(price, salePrice, saleStart, saleEnd);
@@ -45,7 +46,8 @@ export function PriceBlock({
     // leva 1 peça); o de atacado vem embaixo. Sem varejo cadastrado os dois são
     // iguais e o bloco fica como era.
     const { varejo, atacado, temVarejo } = productPrices({ price, salePrice, saleStart, saleEnd, retailPrice });
-    const riscado = price > varejo;
+    // 16/12 (Chris): preço "de" riscado só no Outlet; fora dele vale só o preço de venda.
+    const riscado = isOutlet && price > varejo;
     const installmentValue = onSale || temVarejo ? varejo / installments : installmentPrice;
 
     return (
