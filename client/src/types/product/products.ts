@@ -130,6 +130,7 @@ export type PriceBlockProps = {
   installments: number;
   installmentPrice: number;
   promo?: { selo: string; fim: string | null } | null;
+  isOutlet?: boolean;
 };
 
 export type ProductDescriptionProps = {

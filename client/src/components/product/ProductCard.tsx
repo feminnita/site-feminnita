@@ -72,7 +72,10 @@ export function ProductCard({
 
     const effective = effectivePrice(product.price, product.salePrice, product.saleStart, product.saleEnd);
     const onSale = hasActiveSale(product.price, product.salePrice, product.saleStart, product.saleEnd);
+    // 16/12 (Chris): "tira o preço riscado... deixa a opção de colocar riscado no outlet apenas".
+    // Fora do Outlet o card mostra só Atacado e Varejo (sem riscado e sem selo "Oferta").
     const precos = productPrices(product);
+    const riscado = product.isOutlet && product.price > precos.varejo;
 
     const base = `/produto/${product.slug ?? product.id}`;
     const href = corDoLink ? `${base}?cor=${encodeURIComponent(corDoLink)}` : base;
@@ -169,7 +172,7 @@ export function ProductCard({
                                 compacta
                             />
                         </span>
-                    ) : onSale && (
+                    ) : onSale && product.isOutlet && (
                         <span className="absolute left-3 top-3 rounded-full bg-[#000000] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-white">
                             Oferta
                         </span>
@@ -282,7 +285,7 @@ export function ProductCard({
                             (é dele) e a regra do R$ 199 sobe para o topo da grade (RegraAtacado). */}
                         <p className="flex flex-wrap items-baseline gap-x-1.5 text-base font-semibold text-gray-900">
                             <span className="whitespace-nowrap">Varejo {formatBRL(precos.varejo)}</span>
-                            {product.price > precos.varejo && (
+                            {riscado && (
                                 <span className="whitespace-nowrap text-xs font-normal text-gray-400 line-through">{formatBRL(product.price)}</span>
                             )}
                         </p>
@@ -293,7 +296,7 @@ export function ProductCard({
                             <p className="text-base font-semibold text-gray-900">
                                 R$ {precos.varejo.toFixed(2).replace(".", ",")}
                             </p>
-                            {onSale && product.price > precos.varejo && (
+                            {onSale && riscado && (
                                 <p className="text-sm text-gray-400 line-through">
                                     R$ {product.price.toFixed(2).replace(".", ",")}
                                 </p>
