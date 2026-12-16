@@ -10,7 +10,7 @@ import { ReposicaoTag } from "./ReposicaoTag";
 import { effectivePrice, hasActiveSale, pixFromPrice } from "@/src/utils/pricing";
 import { normalizeColorKey } from "@/src/utils/product";
 import { productPrices } from "@/src/utils/varejoAtacado";
-import { MIN_ORDER_LABEL, formatBRL } from "@/src/lib/minOrder";
+import { formatBRL } from "@/src/lib/minOrder";
 import { sortSizes } from "@/src/utils/sizes";
 import type { StoreProduct } from "@/src/types/product/products";
 
@@ -122,8 +122,10 @@ export function ProductCard({
     return (
         <div className="product-card group relative">
             <Link href={href} className="block">
-                {/* Foto 3:4 — NUNCA some ao abrir a compra rápida (painel abre ao lado/abaixo) */}
-                <div className="relative aspect-[3/4] overflow-hidden bg-white p-2">
+                {/* 16/12 (Chris): foto 4:5 recortada no tronco (object-position 50% 25%) — a blusa
+                    aparece inteira no card; a foto inteira 1143x2048 fica para a página do produto.
+                    NUNCA some ao abrir a compra rápida (painel abre ao lado/abaixo) */}
+                <div className="relative aspect-[4/5] overflow-hidden bg-white">
                     {primary ? (
                         <div className="relative h-full w-full">
                             <Image
@@ -132,7 +134,7 @@ export function ProductCard({
                                 alt={product.name}
                                 fill
                                 sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 50vw"
-                                className={`object-contain transition-opacity duration-500 ${secondary ? "group-hover:opacity-0" : ""}`}
+                                className={`object-cover object-[50%_25%] transition-opacity duration-500 ${secondary ? "group-hover:opacity-0" : ""}`}
                                 quality={90}
                             />
                             {/* Segunda foto no hover — só quando há capa alternativa
@@ -143,7 +145,7 @@ export function ProductCard({
                                     alt={product.name}
                                     fill
                                     sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 50vw"
-                                    className="object-contain opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+                                    className="object-cover object-[50%_25%] opacity-0 transition-opacity duration-500 group-hover:opacity-100"
                                     quality={90}
                                 />
                             )}
@@ -276,14 +278,13 @@ export function ProductCard({
                         <p className="whitespace-nowrap text-base font-semibold text-gray-900">
                             Atacado <span className="text-red-600">{formatBRL(precos.atacado)}</span>
                         </p>
+                        {/* 16/12 (Chris): só 2 preços no card. O "de" riscado fica colado no varejo
+                            (é dele) e a regra do R$ 199 sobe para o topo da grade (RegraAtacado). */}
                         <p className="whitespace-nowrap text-base font-semibold text-gray-900">
                             Varejo {formatBRL(precos.varejo)}
-                        </p>
-                        <p className="text-xs text-gray-500">
                             {product.price > precos.varejo && (
-                                <span className="mr-1 text-gray-400 line-through">{formatBRL(product.price)}</span>
+                                <span className="ml-1.5 text-xs font-normal text-gray-400 line-through">{formatBRL(product.price)}</span>
                             )}
-                            Atacado a partir de {MIN_ORDER_LABEL}
                         </p>
                     </div>
                 ) : (
