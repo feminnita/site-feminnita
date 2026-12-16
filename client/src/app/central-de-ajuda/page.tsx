@@ -47,7 +47,7 @@ const faq = [
   },
   {
     q: "Como é calculado o frete?",
-    a: "O frete é calculado por CEP no checkout e pago pela cliente em qualquer valor de pedido (não há frete grátis). O prazo mostrado é só o do transporte, contado depois da postagem. Em Nova Friburgo – RJ dá para retirar grátis na fábrica, de segunda a sexta, das 8h às 16h. No Pix, 5% de desconto sobre as peças (não sobre o frete).",
+    a: "O frete é calculado por CEP no checkout e pago pela cliente em qualquer valor de pedido (não há frete grátis). Postamos em até 1 dia útil depois da confirmação do pagamento; o prazo mostrado no CEP é só o do transporte, contado a partir da postagem. Em Nova Friburgo – RJ dá para retirar grátis na fábrica, de segunda a sexta, das 8h às 16h. No Pix, 5% de desconto sobre as peças (não sobre o frete).",
   },
   {
     q: "Posso devolver uma peça?",
