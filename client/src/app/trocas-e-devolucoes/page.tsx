@@ -79,6 +79,17 @@ export default function TrocasEDevolucoesPage() {
 
             <div>
               <h3 className="mb-2 text-lg font-semibold text-[#1A1A1A]">
+                Reembolso
+              </h3>
+              <p>
+                {/* 16/12 Chris: "o prazo de reembolso é após o retorno do produto 2 dias depois". */}
+                O dinheiro é devolvido em até <strong>2 dias depois que a peça
+                chega de volta</strong>, na mesma forma de pagamento da compra.
+              </p>
+            </div>
+
+            <div>
+              <h3 className="mb-2 text-lg font-semibold text-[#1A1A1A]">
                 Como solicitar
               </h3>
               <p>

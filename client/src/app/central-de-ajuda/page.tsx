@@ -51,7 +51,7 @@ const faq = [
   },
   {
     q: "Posso devolver uma peça?",
-    a: "Não fazemos troca, só devolução. No atacado (a partir de R$ 199, para revenda), a devolução é somente por defeito de fabricação. No varejo (abaixo de R$ 199), por defeito de fabricação ou por desistência em até 7 dias depois do recebimento, conforme o Código de Defesa do Consumidor (art. 49). A peça deve voltar sem uso e com a etiqueta, e o frete de volta é por nossa conta.",
+    a: "Não fazemos troca, só devolução. No atacado (a partir de R$ 199, para revenda), a devolução é somente por defeito de fabricação. No varejo (abaixo de R$ 199), por defeito de fabricação ou por desistência em até 7 dias depois do recebimento, conforme o Código de Defesa do Consumidor (art. 49). A peça deve voltar sem uso e com a etiqueta, e o frete de volta é por nossa conta. O dinheiro é devolvido em até 2 dias depois que a peça chega de volta, na mesma forma de pagamento da compra.",
   },
 ];
 
