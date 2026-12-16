@@ -47,9 +47,9 @@ export default function TrocasEDevolucoesPage() {
               <p>A troca é aceita apenas em duas situações:</p>
               <ol className="mt-3 list-decimal space-y-3 pl-5">
                 <li>
-                  <strong>Divergência de quantidade, tamanho ou cor:</strong>{" "}
-                  avise em até <strong>3 dias úteis</strong> após o recebimento,
-                  enviando foto da embalagem e das peças.
+                  <strong>Erro no envio</strong> (chegou quantidade, tamanho ou cor
+                  diferente do pedido): avise em até <strong>3 dias úteis</strong>{" "}
+                  após o recebimento, enviando foto da embalagem e das peças.
                 </li>
                 <li>
                   <strong>Defeito de fabricação:</strong> a peça deve estar{" "}
@@ -64,6 +64,8 @@ export default function TrocasEDevolucoesPage() {
                 O que não é trocado
               </h3>
               <p>
+                <strong>Não fazemos troca de tamanho ou de cor por escolha</strong>{" "}
+                (por exemplo, a peça certa que não serviu ou a cor que não agradou).
                 Peças <strong>usadas, lavadas ou sem etiqueta</strong> não são
                 trocadas. No atacado, também não há troca por arrependimento nem
                 devolução de mercadoria não vendida.
@@ -75,8 +77,9 @@ export default function TrocasEDevolucoesPage() {
                 Frete
               </h3>
               <p>
-                O frete é calculado por CEP e enviado por Correios e
-                transportadora.
+                Nos casos de <strong>defeito de fabricação</strong> ou{" "}
+                <strong>erro no envio</strong>, o frete de volta e o reenvio da
+                peça são <strong>por nossa conta</strong>.
               </p>
             </div>
 
