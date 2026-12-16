@@ -118,10 +118,12 @@ function mapHomeSections(
 
 // Banner do topo da página de categoria: settings.home_category_banners é um
 // ARRAY; escolhe o item cujo categorySlug bate e que não está desativado.
+// revalidate: so no servidor (cache de dados do Next).
 export async function getCategoryBanner(
   slug: string,
+  revalidate?: number,
 ): Promise<CategoryBanner | null> {
-  const settingsMap = await apiGet<Record<string, any>>("/api/store/settings");
+  const settingsMap = await apiGet<Record<string, any>>("/api/store/settings", revalidate);
   const list = settingsMap?.home_category_banners;
   if (!Array.isArray(list)) return null;
 

@@ -30,16 +30,21 @@ const BANNER_DA_PAGINA: Record<string, string> = {
 export function MarkerListing({
   flag,
   title,
+  inicial,
 }: {
   flag: "is_new" | "is_bestseller" | "is_outlet";
   title: string;
+  // 16/12: produtos e banner que o servidor ja buscou (cache de 60 s). Com eles
+  // a pagina chega pronta, sem esqueleto; sem eles (API fora), busca aqui.
+  inicial?: { products: StoreProduct[]; banner: CategoryBannerType | null } | null;
 }) {
-  const [products, setProducts] = useState<StoreProduct[]>([]);
-  const [banner, setBanner] = useState<CategoryBannerType | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [products, setProducts] = useState<StoreProduct[]>(inicial?.products ?? []);
+  const [banner, setBanner] = useState<CategoryBannerType | null>(inicial?.banner ?? null);
+  const [loading, setLoading] = useState(!inicial);
   const filtros = useFiltrosDaVitrine(products);
 
   useEffect(() => {
+    if (inicial) return;
     let vivo = true;
     getCategoryBanner(BANNER_DA_PAGINA[flag])
       .then((b) => vivo && setBanner(b))
@@ -47,9 +52,10 @@ export function MarkerListing({
     return () => {
       vivo = false;
     };
-  }, [flag]);
+  }, [flag, inicial]);
 
   useEffect(() => {
+    if (inicial) return;
     let alive = true;
     setLoading(true);
     fetchProducts({ flag })
@@ -65,7 +71,7 @@ export function MarkerListing({
     return () => {
       alive = false;
     };
-  }, [flag]);
+  }, [flag, inicial]);
 
   return (
     <div className="min-h-screen bg-white">

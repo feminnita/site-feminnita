@@ -17,7 +17,7 @@ export async function generateMetadata({
 
     let nome: string | null = null;
     try {
-        const cats = await fetchCategories();
+        const cats = await fetchCategories(60);
         const slugLido = decodeURIComponent(slug);
         nome = cats.find((c) => c.slug === slug || c.slug === slugLido)?.name ?? null;
     } catch {
