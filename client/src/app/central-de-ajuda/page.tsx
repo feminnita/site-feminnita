@@ -21,8 +21,8 @@ const links = [
   },
   {
     href: "/trocas-e-devolucoes",
-    title: "Trocas e Devoluções",
-    desc: "Quando a troca é possível e como solicitar.",
+    title: "Devoluções",
+    desc: "Quando a devolução é possível e como solicitar.",
   },
   {
     href: "/politica-de-privacidade",
@@ -50,8 +50,8 @@ const faq = [
     a: "O frete é calculado por CEP no checkout, com o custo e o prazo estimado exibidos antes de confirmar o pedido.",
   },
   {
-    q: "Posso trocar ou devolver por arrependimento?",
-    a: "Depende do tipo de compra. Compras no varejo (abaixo de R$ 199): você tem 7 dias, a partir do recebimento, para desistir da compra, conforme o Código de Defesa do Consumidor (art. 49); a peça deve voltar sem uso e com a etiqueta. Compras no atacado (a partir de R$ 199, para revenda): não há direito de arrependimento, porque a compra é para revenda e não para uso próprio; a troca é aceita apenas em caso de erro no envio ou defeito de fabricação, com o frete por nossa conta. Não fazemos troca de tamanho ou de cor por escolha.",
+    q: "Posso devolver uma peça?",
+    a: "Não fazemos troca, só devolução. No atacado (a partir de R$ 199, para revenda), a devolução é somente por defeito de fabricação. No varejo (abaixo de R$ 199), por defeito de fabricação ou por desistência em até 7 dias depois do recebimento, conforme o Código de Defesa do Consumidor (art. 49). A peça deve voltar sem uso e com a etiqueta, e o frete de volta é por nossa conta.",
   },
 ];
 

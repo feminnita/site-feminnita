@@ -1,8 +1,7 @@
-import { PackageCheck, ShieldAlert, Store, Truck } from "lucide-react";
+import { ShieldAlert, Truck } from "lucide-react";
 
-// 15/12 (Chris): varejo (abaixo de R$ 199) tem os 7 dias do CDC art. 49;
-// atacado (a partir de R$ 199, para revenda) não tem arrependimento — trocas só por
-// divergência de pedido e defeito de fabricação.
+// 16/12 (Chris): "Não existe troca, existe devolução, no atacado só por defeito,
+// no varejo defeito e desistência".
 export function ProductBenefits() {
     return (
         <div className="space-y-4 border-t pt-6">
@@ -15,35 +14,13 @@ export function ProductBenefits() {
             </div>
 
             <div className="flex items-start gap-3">
-                <PackageCheck className="mt-1 text-blue-600" size={20} />
-                <div>
-                    <p className="font-medium">Confira ao receber</p>
-                    <p className="text-sm text-gray-600">
-                        Erro no envio (quantidade, tamanho ou cor diferente do pedido):
-                        avise em até 3 dias úteis, com foto da embalagem e das peças.
-                        Não fazemos troca de tamanho ou cor por escolha.
-                    </p>
-                </div>
-            </div>
-
-            <div className="flex items-start gap-3">
                 <ShieldAlert className="mt-1 text-amber-600" size={20} />
                 <div>
-                    <p className="font-medium">Defeito de fabricação</p>
+                    <p className="font-medium">Não fazemos troca, só devolução</p>
                     <p className="text-sm text-gray-600">
-                        Peça sem uso, com etiqueta, com foto. Peças usadas, lavadas ou
-                        sem etiqueta não são trocadas.
-                    </p>
-                </div>
-            </div>
-
-            <div className="flex items-start gap-3">
-                <Store className="mt-1 text-purple-600" size={20} />
-                <div>
-                    <p className="font-medium">Varejo e atacado</p>
-                    <p className="text-sm text-gray-600">
-                        Varejo: 7 dias para desistir após o recebimento. Atacado (a partir
-                        de R$ 199, para revenda): sem troca por arrependimento.
+                        Atacado (a partir de R$ 199, para revenda): devolução só por defeito
+                        de fabricação. Varejo: por defeito ou desistência em até 7 dias após o
+                        recebimento. Peça sem uso, com etiqueta; frete de volta por nossa conta.
                     </p>
                 </div>
             </div>
