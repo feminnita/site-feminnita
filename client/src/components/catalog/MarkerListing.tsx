@@ -12,6 +12,7 @@ import { useEffect, useState } from "react";
 import { FilterBar } from "./FilterBar";
 import { ProductGridSelecton } from "../product/ProductCardSelecton";
 import { useFiltrosDaVitrine } from "../../hooks/product/useFiltrosDaVitrine";
+import { RegraAtacado } from "@/src/components/product/RegraAtacado";
 
 // Página de listagem por MARCADOR (flag). Mesma casca da listagem de categoria,
 // mas a fonte é a flag do produto (is_new / is_bestseller / is_outlet) em vez da
@@ -74,6 +75,7 @@ export function MarkerListing({
 
       <div className="container mx-auto px-4 py-8">
         <h1 className="mb-2 text-4xl font-light">{title}</h1>
+        <RegraAtacado />
 
         {/* 16/12: carregando mostra o esqueleto com o título, como /produtos.
             Antes era a tela inteira só com uma rodinha. */}

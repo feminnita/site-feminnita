@@ -18,6 +18,7 @@ import { useEffect, useState } from "react";
 import { FilterBar } from "../../../components/catalog/FilterBar";
 import { ProductGridSelecton } from "../../../components/product/ProductCardSelecton";
 import { useFiltrosDaVitrine } from "../../../hooks/product/useFiltrosDaVitrine";
+import { RegraAtacado } from "@/src/components/product/RegraAtacado";
 
 export default function CategoryPage() {
     const params = useParams();
@@ -161,6 +162,7 @@ export default function CategoryPage() {
                 {category.description && (
                     <p className="mb-2 text-sm text-gray-500">{category.description}</p>
                 )}
+                <RegraAtacado />
                 {products.length > 0 && <FilterBar {...filtros.barra} />}
 
                 {visiveis.length > 0 ? (

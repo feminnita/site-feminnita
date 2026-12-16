@@ -8,6 +8,7 @@ import { ProductGridSelecton } from "@/src/components/product/ProductCardSelecto
 import { FilterBar } from "@/src/components/catalog/FilterBar";
 import { useProductsPage } from "@/src/hooks/product/useProductsPage";
 import { PRODUCT_GRID } from "@/src/components/product/productGrid";
+import { RegraAtacado } from "@/src/components/product/RegraAtacado";
 
 function ProdutosContent() {
     const vm = useProductsPage();
@@ -24,6 +25,7 @@ function ProdutosContent() {
                     {!vm.query && (
                         <p className="text-sm text-gray-500">Toda a coleção Armmís</p>
                     )}
+                    <div className="mt-2"><RegraAtacado /></div>
                 </div>
 
                 {/* Barra horizontal de filtros (sticky) — grade ocupa 100% da largura */}
