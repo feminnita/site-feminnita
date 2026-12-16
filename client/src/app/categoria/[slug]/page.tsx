@@ -15,6 +15,9 @@ import type { CategoryBanner as CategoryBannerType } from "../../../types/banner
 import type { StoreProduct } from "../../../types/product/products";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { FilterBar } from "../../../components/catalog/FilterBar";
+import { ProductGridSelecton } from "../../../components/product/ProductCardSelecton";
+import { useFiltrosDaVitrine } from "../../../hooks/product/useFiltrosDaVitrine";
 
 export default function CategoryPage() {
     const params = useParams();
@@ -26,6 +29,10 @@ export default function CategoryPage() {
     const [todasCategorias, setTodasCategorias] = useState<CategoryRow[]>([]);
     const [banner, setBanner] = useState<CategoryBannerType | null>(null);
     const [loading, setLoading] = useState(true);
+    const filtros = useFiltrosDaVitrine(products);
+    // Daqui para baixo a pagina mostra so o que passou no filtro de tamanho,
+    // preco e ordem. Sem filtro ligado e a mesma lista, na mesma ordem.
+    const visiveis = filtros.filtrados;
 
     useEffect(() => {
         if (!slug) return;
@@ -59,12 +66,15 @@ export default function CategoryPage() {
         load();
     }, [slug]);
 
+    // 16/12: carregando mostra o esqueleto da grade, como /produtos. Antes era
+    // a tela inteira so com uma rodinha.
     if (loading) {
         return (
-            <div className="min-h-screen">
+            <div className="min-h-screen bg-white">
                 <Header />
-                <div className="flex items-center justify-center py-32">
-                    <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#000000] border-t-transparent" />
+                <div className="container mx-auto px-4 py-8">
+                    <div className="mb-8 h-10 w-48 animate-pulse rounded bg-gray-100" />
+                    <ProductGridSelecton count={6} />
                 </div>
             </div>
         );
@@ -104,7 +114,7 @@ export default function CategoryPage() {
                 const dentro = new Set(
                     collectDescendantGrandchildrenIds(todasCategorias, filha.id),
                 );
-                const itens = products.filter(
+                const itens = visiveis.filter(
                     (p) => p.category_id && dentro.has(p.category_id),
                 );
                 itens.forEach((p) => usados.add(p.id));
@@ -120,7 +130,7 @@ export default function CategoryPage() {
             })
             .filter((s) => s.itens.length > 0);
 
-        const sobraram = products.filter((p) => !usados.has(p.id));
+        const sobraram = visiveis.filter((p) => !usados.has(p.id));
         if (sobraram.length) {
             lista.push({
                 id: "__outros",
@@ -151,11 +161,9 @@ export default function CategoryPage() {
                 {category.description && (
                     <p className="mb-2 text-sm text-gray-500">{category.description}</p>
                 )}
-                <p className="mb-8 text-gray-600">
-                    {products.length} {products.length === 1 ? "produto" : "produtos"}
-                </p>
+                {products.length > 0 && <FilterBar {...filtros.barra} />}
 
-                {products.length > 0 ? (
+                {visiveis.length > 0 ? (
                     setores.length > 1 ? (
                         // Uma secao por SETOR (as filhas da categoria aberta).
                         // Em Feminino sao 40+ produtos misturados: pijama curto,
@@ -184,7 +192,7 @@ export default function CategoryPage() {
                         ))
                     ) : (
                         <div className={PRODUCT_GRID}>
-                            {montarCards(products).map((card) => (
+                            {montarCards(visiveis).map((card) => (
                                 <ProductCard
                                     key={card.chave}
                                     product={card.produto}
@@ -194,6 +202,16 @@ export default function CategoryPage() {
                             ))}
                         </div>
                     )
+                ) : products.length > 0 ? (
+                    <div className="py-16 text-center text-gray-400">
+                        <p className="text-xl">Nenhum produto com esses filtros</p>
+                        <button
+                            onClick={filtros.clearAll}
+                            className="mt-4 rounded-xl bg-[#000000] px-6 py-2.5 text-sm text-white transition-colors hover:bg-[#262626]"
+                        >
+                            Limpar filtros
+                        </button>
+                    </div>
                 ) : (
                     <div className="py-16 text-center text-gray-400">
                         <p className="text-xl">Nenhum produto disponível no momento</p>

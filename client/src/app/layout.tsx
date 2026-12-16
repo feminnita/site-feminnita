@@ -46,10 +46,9 @@ export const metadata: Metadata = {
     "atacado para revenda",
   ],
   authors: [{ name: "Armmís" }],
-  // A home é o endereço oficial dela mesma. Sem isto só a página de produto tinha
-  // canonical, e a home ficava sujeita a ser indexada por variações de URL
-  // (utm de campanha, barra final, www x sem www).
-  alternates: { canonical: "/" },
+  // 16/12: o canonical "/" da home morava AQUI e toda pagina sem canonical
+  // proprio (categorias, Outlet, Lancamentos, Ajuda...) herdava — dizia ao
+  // Google "sou copia da home". Agora ele mora em app/page.tsx.
   openGraph: {
     title: "Armmís | Pijamas e Moda Íntima no Atacado",
     description:

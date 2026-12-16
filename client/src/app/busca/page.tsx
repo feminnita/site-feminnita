@@ -3,6 +3,7 @@
 import { Header } from "../../components/layout/Header";
 import { ProductCard } from "../../components/product/ProductCard";
 import { PRODUCT_GRID } from "../../components/product/productGrid";
+import { ProductGridSelecton } from "../../components/product/ProductCardSelecton";
 import { fetchProducts } from "../../services/productsService";
 import type { StoreProduct } from "../../types/product/products";
 import { registrarBusca } from "../../lib/eventos";
@@ -17,11 +18,16 @@ function BuscaContent() {
     const [query, setQuery] = useState(initialQuery);
     const [results, setResults] = useState<StoreProduct[]>([]);
     const [allProducts, setAllProducts] = useState<StoreProduct[]>([]);
+    // 16/12: enquanto o catalogo nao chega, a busca dizia "0 produtos
+    // encontrados / Nenhum produto encontrado" — para quem chegava pelo link,
+    // a loja parecia nao ter o que ela procurou. Agora mostra o esqueleto.
+    const [catalogoChegou, setCatalogoChegou] = useState(false);
 
     useEffect(() => {
         fetchProducts()
             .then(setAllProducts)
-            .catch(() => { });
+            .catch(() => { })
+            .finally(() => setCatalogoChegou(true));
     }, []);
 
     useEffect(() => {
@@ -77,7 +83,19 @@ function BuscaContent() {
                 </form>
 
                 {/* Results */}
-                {query && (
+                {query && !catalogoChegou && (
+                    <>
+                        <div className="mb-8">
+                            <h1 className="mb-2 text-3xl font-light">
+                                Resultados para "{query}"
+                            </h1>
+                            <p className="text-gray-600">Buscando…</p>
+                        </div>
+                        <ProductGridSelecton count={6} />
+                    </>
+                )}
+
+                {query && catalogoChegou && (
                     <>
                         <div className="mb-8">
                             <h1 className="mb-2 text-3xl font-light">
