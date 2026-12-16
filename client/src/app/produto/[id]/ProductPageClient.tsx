@@ -14,6 +14,7 @@ import { PriceBlock } from "../../../components/product/PriceBlock";
 import { ReposicaoTag } from "@/src/components/product/ReposicaoTag";
 import { ProductActions } from "../../../components/product/ProductActions";
 import { ProductBenefits } from "../../../components/product/ProductBenefits";
+import { ProductFrete } from "../../../components/product/ProductFrete";
 import { ProductDescription } from "../../../components/product/ProductDescription";
 import { ProductGallery } from "../../../components/product/ProductGallery";
 import { QuantitySelector } from "../../../components/product/QuantitySelector";
@@ -220,6 +221,8 @@ export default function ProductPageClient({
                                     onAddToCart={handleAddToCart}
                                     disabled={!selectedSize}
                                 />
+
+                                <ProductFrete productId={product.id} quantity={quantity} />
                             </>
                         )}
 
