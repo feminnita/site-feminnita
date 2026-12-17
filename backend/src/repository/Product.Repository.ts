@@ -69,7 +69,12 @@ export function findSkuVariantsByProductIds(productIds: string[]) {
         // desativa (em vez de apagar) a variacao que ja teve pedido, e a loja
         // continuava mostrando a cor como "esgotada" na pagina do produto.
         // Caso real 16/11: 10 cores zeradas do 59000.
-        .where(and(inArray(productsSkus.productId, productIds), sql`${productsSkus.active} is distinct from false`));
+        .where(and(inArray(productsSkus.productId, productIds), sql`${productsSkus.active} is distinct from false`))
+        // 17/12: ordem FIXA (ordem de cadastro). Sem ela o banco devolvia as cores
+        // numa ordem na vitrine e noutra na página do produto (97900: vitrine
+        // ONÇACINZA primeiro, página MARINHOFOLHAS) — a página abria noutra cor e a
+        // foto que o card pré-carrega não era a que a página mostrava.
+        .orderBy(productsSkus.createdAt, productsSkus.id);
 }
 
 export function findColorImagesByProductIds(productIds: string[]) {
