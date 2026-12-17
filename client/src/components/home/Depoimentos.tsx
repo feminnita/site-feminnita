@@ -23,11 +23,17 @@ function Estrelas({ nota }: { nota: number }) {
 
 const origem = (canal?: string) => (canal ? `Avaliação ${canal === "TikTok" ? "no" : "na"} ${canal}` : "Avaliação real");
 
-function Cartao({ d, curto = false }: { d: Depoimento; curto?: boolean }) {
+// Os 2 mais curtos vão para a faixa do banner; a seção de baixo mostra os OUTROS
+// (17/12, auditoria: dois depoimentos apareciam repetidos na home).
+const doisCurtos = (itens: Depoimento[]) =>
+    [...itens].sort((a, b) => a.comment.length - b.comment.length).slice(0, 2);
+
+function Cartao({ d }: { d: Depoimento }) {
     return (
         <figure className="flex h-full flex-col rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
             <Estrelas nota={d.rating} />
-            <blockquote className={`mt-3 flex-1 text-sm leading-relaxed text-gray-700 ${curto ? "line-clamp-3" : ""}`}>
+            {/* texto inteiro, sem corte (17/12: estava cortado e sem "ler mais") */}
+            <blockquote className="mt-3 flex-1 text-sm leading-relaxed text-gray-700">
                 “{d.comment}”
             </blockquote>
             <figcaption className="mt-4 flex items-center gap-3">
@@ -46,7 +52,9 @@ function Cartao({ d, curto = false }: { d: Depoimento; curto?: boolean }) {
 
 // Seção da home, no lugar da grade do Instagram (6 a 9 depoimentos).
 export function Depoimentos({ itens }: { itens: Depoimento[] }) {
-    if (!itens.length) return null;
+    const curtos = doisCurtos(itens);
+    const resto = itens.filter((d) => !curtos.includes(d));
+    if (!resto.length) return null;
     return (
         <section className="bg-[#F5F5F5] py-16">
             <div className="container mx-auto px-4">
@@ -54,8 +62,8 @@ export function Depoimentos({ itens }: { itens: Depoimento[] }) {
                 <p className="mb-10 text-center text-sm text-gray-500">
                     Avaliações reais de clientes na Shopee e no TikTok
                 </p>
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    {itens.slice(0, 9).map((d, i) => (
+                <div className={`grid gap-4 sm:grid-cols-2 ${resto.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
+                    {resto.slice(0, 9).map((d, i) => (
                         <Cartao key={`${d.author}-${i}`} d={d} />
                     ))}
                 </div>
@@ -66,13 +74,13 @@ export function Depoimentos({ itens }: { itens: Depoimento[] }) {
 
 // Faixa curta logo abaixo do banner dos R$ 199: um ou dois depoimentos.
 export function DepoimentosCurtos({ itens }: { itens: Depoimento[] }) {
-    const curtos = [...itens].sort((a, b) => a.comment.length - b.comment.length).slice(0, 2);
+    const curtos = doisCurtos(itens);
     if (!curtos.length) return null;
     return (
         <section className="container mx-auto px-4 pt-8">
             <div className="grid gap-4 md:grid-cols-2">
                 {curtos.map((d, i) => (
-                    <Cartao key={`${d.author}-${i}`} d={d} curto />
+                    <Cartao key={`${d.author}-${i}`} d={d} />
                 ))}
             </div>
         </section>

@@ -68,7 +68,7 @@ export function PriceBlock({
                     <span />
                     <span className="mb-3 text-sm text-gray-600">
                         compras a partir de {MIN_ORDER_LABEL} ·{" "}
-                        <span className="font-semibold text-green-600">{formatBRL(pixFromPrice(atacado))} no PIX</span>
+                        <span className="font-semibold text-green-600">{formatBRL(pixFromPrice(atacado))} no PIX (5% de desconto)</span>
                         {" "}· ou {installments}x de {formatBRL(atacado / installments)} sem juros
                         {pecasAtacado > 1 && (
                             <span className="mt-1 block font-medium text-gray-800">
@@ -87,7 +87,7 @@ export function PriceBlock({
                     </span>
                     <span />
                     <span className="text-sm text-gray-600">
-                        <span className="font-semibold text-green-600">{formatBRL(pixFromPrice(varejo))} no PIX</span>{" "}
+                        <span className="font-semibold text-green-600">{formatBRL(pixFromPrice(varejo))} no PIX (5% de desconto)</span>{" "}
                         · ou {installments}x de {formatBRL(installmentValue)} sem juros
                     </span>
                 </div>
@@ -104,7 +104,7 @@ export function PriceBlock({
                         )}
                         <span className="text-base font-semibold text-green-600 sm:text-lg">
                             R$ {pixFromPrice(varejo).toFixed(2).replace(".", ",")} no
-                            PIX
+                            PIX (5% de desconto)
                         </span>
                     </div>
                     <p className="mt-1 text-gray-600">
