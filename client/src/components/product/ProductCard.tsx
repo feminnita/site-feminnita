@@ -9,7 +9,8 @@ import { QuickBuyPanel } from "./QuickBuyPanel";
 import { PromoTag } from "./PriceBlock";
 import { ReposicaoTag } from "./ReposicaoTag";
 import { effectivePrice, hasActiveSale, pixFromPrice } from "@/src/utils/pricing";
-import { normalizeColorKey } from "@/src/utils/product";
+import { getDisplayImages, normalizeColorKey } from "@/src/utils/product";
+import { preCarregarFotoProduto } from "@/src/utils/preCarregarFoto";
 import { productPrices } from "@/src/utils/varejoAtacado";
 import { formatBRL } from "@/src/lib/minOrder";
 import { sortSizes } from "@/src/utils/sizes";
@@ -125,8 +126,22 @@ export function ProductCard({
             : product.images?.[1]
         : undefined;
 
+    // 17/12: a foto grande que a página do produto vai abrir (mesma regra da
+    // página: cor do link, senão a 1ª cor) começa a baixar no toque/mouse.
+    const corDaPagina =
+        (corNoLink && product.colors?.find((c) => normalizeColorKey(c) === normalizeColorKey(corNoLink))) ||
+        product.colors?.[0] ||
+        "";
+    const preCarregar = () =>
+        preCarregarFotoProduto(getDisplayImages(product, corDaPagina)[0]);
+
     return (
-        <div className="product-card group relative">
+        <div
+            className="product-card group relative"
+            onPointerEnter={preCarregar}
+            onTouchStart={preCarregar}
+            onFocus={preCarregar}
+        >
             <Link href={href} className="block">
                 {/* 16/12 (Chris): foto 4:5 recortada no tronco (object-position 50% 25%) — a blusa
                     aparece inteira no card; a foto inteira 1143x2048 fica para a página do produto.
