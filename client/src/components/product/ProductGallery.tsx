@@ -5,7 +5,7 @@ import Image from "next/image";
 import type { ProductGalleryProps } from "../../types/product/products";
 import { videoKind } from "../../utils/product";
 import { ChevronDown, ChevronUp, Film, Play } from "lucide-react";
-import { QUALIDADE_FOTO_PRODUTO, SIZES_FOTO_PRODUTO } from "../../utils/preCarregarFoto";
+import { QUALIDADE_FOTO_PRODUTO, SIZES_FOTO_PRODUTO, sizesMiniatura as sizesDaMiniatura } from "../../utils/preCarregarFoto";
 
 // Vídeo do produto tocando inline como mais um item da galeria: autoplay, mudo,
 // em loop, sem controles e sem player do YouTube. Toca SÓ quando está visível na
@@ -136,11 +136,8 @@ export function ProductGallery({
     // celular baixava cada miniatura no dobro do tamanho em que ela aparece, e
     // elas disputavam a rede com a foto principal.
     const qtdMiniaturas = images.length + (videoUrl ? 1 : 0);
-    const larguraMiniaturaCelular = Math.min(
-        112,
-        Math.ceil((388 - 8 * (qtdMiniaturas - 1)) / Math.max(qtdMiniaturas, 1)),
-    );
-    const sizesMiniatura = `(max-width: 767px) ${larguraMiniaturaCelular}px, 112px`;
+    // (a conta fica em utils/preCarregarFoto — o card da vitrine pré-carrega com ela)
+    const sizesMiniatura = sizesDaMiniatura(qtdMiniaturas);
 
     // md:self-start — a galeria é uma célula da grade de 2 colunas e, por padrão,
     // ESTICA até a altura da coluna vizinha. Quando a descrição e as avaliações
