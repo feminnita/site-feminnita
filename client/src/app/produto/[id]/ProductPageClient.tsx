@@ -30,10 +30,12 @@ export default function ProductPageClient({
     id,
     initialProduct = null,
     initialCor = null,
+    borradas = {},
 }: {
     id: string;
     initialProduct?: StoreProduct | null;
     initialCor?: string | null;
+    borradas?: Record<string, string>;
 }) {
     const {
         product,
@@ -138,6 +140,7 @@ export default function ProductPageClient({
                     <ProductGallery
                         productName={product.name}
                         images={displayImages}
+                        borradas={borradas}
                         videoUrl={product.videoUrl}
                         selectedImage={selectedImage}
                         onSelectImage={selectImage}

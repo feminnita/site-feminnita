@@ -62,6 +62,7 @@ export function ProductGallery({
     showVideo,
     onShowVideo,
     embedUrl,
+    borradas = {},
 }: ProductGalleryProps) {
     const [zoomOrigin, setZoomOrigin] = useState("50% 50%");
 
@@ -281,6 +282,9 @@ export function ProductGallery({
                         style={{ transformOrigin: zoomOrigin }}
                         priority
                         quality={90}
+                        // 17/12: prévia borrada na hora, em vez do quadro vazio
+                        placeholder={borradas[images[selectedImage]] ? "blur" : "empty"}
+                        blurDataURL={borradas[images[selectedImage]]}
                     />
                 ) : (
                     <div className="absolute inset-0 flex items-center justify-center text-sm text-gray-400">

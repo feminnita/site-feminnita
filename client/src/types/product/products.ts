@@ -84,6 +84,8 @@ export type ProductGalleryProps = {
   showVideo: boolean;
   onShowVideo: () => void;
   embedUrl: string;
+  /** miniatura borrada (data URL) por foto, vinda do servidor — 17/12 */
+  borradas?: Record<string, string>;
 };
 
 export type ColorSelectorProps = {

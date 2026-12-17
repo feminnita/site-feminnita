@@ -6,6 +6,7 @@ import {
     productSchema,
 } from "@/src/components/common/JsonLd";
 import ProductPageClient from "./ProductPageClient";
+import { fotosBorradas } from "../../../utils/fotoBorrada";
 
 const SITE_NAME = "Armmís";
 const TITLE_SUFFIX = ` | ${SITE_NAME}`;
@@ -123,6 +124,7 @@ export default async function ProductPage({
     // preco nem disponibilidade nenhuma. Conferido na loja no ar: a pagina do
     // 31700 vinha com ZERO blocos de dados estruturados.
     const product = await fetchProduct(id);
+    const borradas = product ? await fotosBorradas(product.images, product.colorImages) : {};
 
     const showCategoryCrumb =
         !!product?.category &&
@@ -161,6 +163,7 @@ export default async function ProductPage({
                 id={id}
                 initialProduct={product}
                 initialCor={initialCor}
+                borradas={borradas}
             />
         </>
     );
