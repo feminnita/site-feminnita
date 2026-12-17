@@ -131,7 +131,7 @@ export function ProductCard({
                 {/* 16/12 (Chris): foto 4:5 recortada no tronco (object-position 50% 25%) — a blusa
                     aparece inteira no card; a foto inteira 1143x2048 fica para a página do produto.
                     NUNCA some ao abrir a compra rápida (painel abre ao lado/abaixo) */}
-                <div className="relative aspect-[4/5] overflow-hidden bg-white">
+                <div className="relative aspect-[4/5] overflow-hidden bg-[#F3F3F3]">
                     {primary ? (
                         <div className="relative h-full w-full">
                             <Image

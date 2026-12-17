@@ -105,7 +105,7 @@ export function Footer() {
                 <span className="inline-block rounded border border-gray-200 px-2 py-1 text-xs font-semibold text-gray-700">
                   Pix
                 </span>
-                <span>à vista</span>
+                <span>à vista, com 5% de desconto</span>
               </li>
               <li className="flex items-center gap-2">
                 <span className="inline-block rounded border border-gray-200 px-2 py-1 text-xs font-semibold text-gray-700">
