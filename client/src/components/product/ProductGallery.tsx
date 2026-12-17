@@ -5,6 +5,7 @@ import Image from "next/image";
 import type { ProductGalleryProps } from "../../types/product/products";
 import { videoKind } from "../../utils/product";
 import { ChevronDown, ChevronUp, Film, Play } from "lucide-react";
+import { QUALIDADE_FOTO_PRODUTO, SIZES_FOTO_PRODUTO } from "../../utils/preCarregarFoto";
 
 // Vídeo do produto tocando inline como mais um item da galeria: autoplay, mudo,
 // em loop, sem controles e sem player do YouTube. Toca SÓ quando está visível na
@@ -275,12 +276,12 @@ export function ProductGallery({
                         // Celular estreito: a foto ocupa a tela menos as margens
                         // (358 px num aparelho de 390), não 384 px. Com o valor
                         // certo o celular de tela 3x pega a de 1080 px, não a de 1200.
-                        sizes="(max-width: 415px) calc(100vw - 32px), (max-width: 768px) 384px, 45vw"
+                        sizes={SIZES_FOTO_PRODUTO}
                         className={`cursor-zoom-in object-cover transition-transform duration-200 ease-out ${zooming ? "scale-[2]" : "scale-100"
                             }`}
                         style={{ transformOrigin: zoomOrigin }}
                         priority
-                        quality={90}
+                        quality={QUALIDADE_FOTO_PRODUTO}
                     />
                 ) : (
                     <div className="absolute inset-0 flex items-center justify-center text-sm text-gray-400">
