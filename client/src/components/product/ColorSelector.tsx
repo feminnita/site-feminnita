@@ -6,6 +6,7 @@ import Image from "next/image";
 import { X } from "lucide-react";
 import type { ColorSelectorProps } from "@/src/types/product/products";
 import { normalizeColorKey } from "@/src/utils/product";
+import { SIZES_BOLINHA } from "../../utils/preCarregarFoto";
 
 const VISIBLE_LIMIT = 8;
 
@@ -93,7 +94,7 @@ function EstampaThumb({ color, photo, isSelected, onSelect }: ThumbProps) {
                         src={photo}
                         alt={color}
                         fill
-                        sizes="72px"
+                        sizes={SIZES_BOLINHA}
                         className="object-cover"
                     />
                 ) : (

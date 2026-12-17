@@ -10,7 +10,7 @@ import { PromoTag } from "./PriceBlock";
 import { ReposicaoTag } from "./ReposicaoTag";
 import { effectivePrice, hasActiveSale, pixFromPrice } from "@/src/utils/pricing";
 import { getDisplayImages, normalizeColorKey } from "@/src/utils/product";
-import { preCarregarFotoProduto } from "@/src/utils/preCarregarFoto";
+import { preCarregarPaginaProduto } from "@/src/utils/preCarregarFoto";
 import { productPrices } from "@/src/utils/varejoAtacado";
 import { formatBRL } from "@/src/lib/minOrder";
 import { sortSizes } from "@/src/utils/sizes";
@@ -133,7 +133,18 @@ export function ProductCard({
         product.colors?.[0] ||
         "";
     const preCarregar = () =>
-        preCarregarFotoProduto(getDisplayImages(product, corDaPagina)[0]);
+        preCarregarPaginaProduto({
+            galeria: getDisplayImages(product, corDaPagina),
+            temVideo: !!product.videoUrl,
+            fotosDasCores: (product.colors ?? [])
+                .map((c) => {
+                    const k = Object.keys(product.colorImages ?? {}).find(
+                        (x) => normalizeColorKey(x) === normalizeColorKey(c),
+                    );
+                    return k ? product.colorImages[k]?.[0]?.trim() : undefined;
+                })
+                .filter((u): u is string => !!u),
+        });
 
     return (
         <div
