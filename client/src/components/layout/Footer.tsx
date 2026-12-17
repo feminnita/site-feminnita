@@ -92,8 +92,10 @@ export function Footer() {
                   Email: armmismoda@gmail.com
                 </a>
               </li>
-              <li>Seg a Qui: 8h às 17h</li>
-              <li>Sex: 8h às 16h</li>
+              {/* 17/12 (Chris): dois horários diferentes, cada um com o nome —
+                  sem o nome, o do atendimento parecia o da retirada. */}
+              <li>Atendimento: seg a qui, 8h às 17h; sex, 8h às 16h</li>
+              <li>Retirada na fábrica: seg a qui, 8h às 17h; sex, 8h às 12h</li>
             </ul>
           </div>
 
