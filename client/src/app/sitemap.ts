@@ -3,6 +3,7 @@ import { fetchProducts } from "../services/productsService";
 import { fetchCategories } from "../services/categoriesService";
 import { listarArtigos } from "../services/blogService";
 import { BLOG_NO_AR } from "../lib/blog";
+import { categoriasComProduto } from "../utils/categories";
 
 // Mesma fonte de verdade do canonical, do og:url e do feed: NEXT_PUBLIC_SITE_URL.
 //
@@ -57,8 +58,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           ]
         : [];
 
-    const deCategoria: MetadataRoute.Sitemap = (categorias as { slug?: string }[])
-        .filter((c) => c.slug)
+    // Categoria vazia nao entra: o Google le como pagina sem conteudo (soft 404).
+    // Sem a lista de produtos (API fora) nao da para saber, entao entram todas.
+    const comProduto = categoriasComProduto(categorias, produtos);
+    const deCategoria: MetadataRoute.Sitemap = categorias
+        .filter((c) => c.slug && (produtos.length === 0 || comProduto.has(c.id)))
         .map((c) => ({
             url: `${SITE}/categoria/${c.slug}`,
             changeFrequency: "weekly" as const,

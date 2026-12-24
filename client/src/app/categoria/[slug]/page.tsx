@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import { apiGet } from "../../../services/api";
 import { fetchProductsServer } from "../../../services/productsService";
 import { getCategoryBanner } from "../../../services/bannersService";
@@ -46,6 +47,8 @@ export default async function CategoryPage({
     let inicial: VitrineDaCategoria | null = null;
     if (allCats && all) {
         const category = allCats.find((c) => c.slug === slug) ?? null;
+        // Categoria que nao existe: 404 de verdade (antes era 200, soft 404).
+        if (allCats.length > 0 && !category) notFound();
         const netoIds = new Set(
             category ? collectDescendantGrandchildrenIds(allCats, category.id) : [],
         );
