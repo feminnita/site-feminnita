@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
-import { fetchProductServer as fetchProduct } from "@/src/services/productsService";
+import { notFound } from "next/navigation";
+import {
+    fetchProductServer as fetchProduct,
+    produtoNaoExiste,
+} from "@/src/services/productsService";
 import {
     JsonLd,
     breadcrumbSchema,
@@ -123,6 +127,10 @@ export default async function ProductPage({
     // preco nem disponibilidade nenhuma. Conferido na loja no ar: a pagina do
     // 31700 vinha com ZERO blocos de dados estruturados.
     const product = await fetchProduct(id);
+
+    // 24/12: produto que nao existe mais respondia 200 com "Produto nao
+    // encontrado", e o Google acusava soft 404. Agora responde 404 de verdade.
+    if (!product && (await produtoNaoExiste(id))) notFound();
 
     const showCategoryCrumb =
         !!product?.category &&

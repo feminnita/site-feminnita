@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { fetchCategories } from "../../../services/categoriesService";
+import { fetchProductsServer } from "../../../services/productsService";
+import { categoriasComProduto } from "../../../utils/categories";
 
 // A pagina da categoria e "use client" e nao pode exportar metadata; por isso
 // o title e o canonical dela moram aqui, no layout do segmento.
@@ -16,16 +18,23 @@ export async function generateMetadata({
     const canonical = `/categoria/${slug}`;
 
     let nome: string | null = null;
+    let vazia = false;
     try {
         const cats = await fetchCategories(60);
         const slugLido = decodeURIComponent(slug);
-        nome = cats.find((c) => c.slug === slug || c.slug === slugLido)?.name ?? null;
+        const cat = cats.find((c) => c.slug === slug || c.slug === slugLido);
+        nome = cat?.name ?? null;
+        // Categoria sem nenhum produto: a pagina abre para a cliente, mas pede ao
+        // Google para nao indexar. Volta sozinha quando entrar produto.
+        const produtos = await fetchProductsServer();
+        vazia = !!cat && !!produtos?.length && !categoriasComProduto(cats, produtos).has(cat.id);
     } catch {
         // API fora: fica sem title proprio, mas o canonical certo vai mesmo assim.
     }
 
     return {
         ...(nome ? { title: nome } : {}),
+        ...(vazia ? { robots: { index: false, follow: true } } : {}),
         alternates: { canonical },
     };
 }

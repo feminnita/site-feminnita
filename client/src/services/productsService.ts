@@ -1,4 +1,4 @@
-import { apiGet, apiPost } from "./api";
+import { API_URL, apiGet, apiPost } from "./api";
 import type { SkuStock, StoreProduct } from "../types/product/products";
 
 export async function fetchProducts(options?: {
@@ -57,6 +57,21 @@ export async function fetchProduct(idOrSlug: string): Promise<StoreProduct | nul
 // navegador) e o preço do pedido é recalculado no backend.
 export async function fetchProductServer(idOrSlug: string): Promise<StoreProduct | null> {
     return apiGet<StoreProduct>(`/api/store/products/${idOrSlug}`, 60);
+}
+
+// A API respondeu 404: o produto nao existe mais (diferente de "API fora", que
+// tambem devolve null acima e nao pode virar 404 para o Google). So e chamada
+// quando o produto veio null.
+export async function produtoNaoExiste(idOrSlug: string): Promise<boolean> {
+    try {
+        const r = await fetch(`${API_URL}/api/store/products/${idOrSlug}`, {
+            cache: "no-store",
+            signal: AbortSignal.timeout(10000),
+        });
+        return r.status === 404;
+    } catch {
+        return false;
+    }
 }
 
 export async function fetchProductStock(idOrSlug: string): Promise<SkuStock[]> {

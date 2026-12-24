@@ -158,6 +158,22 @@ export function collectDescendantGrandchildrenIds(
     return target ? collectSelfAndDescendants(target) : [];
 }
 
+// Ids das categorias que mostram pelo menos um produto na vitrine, contando os
+// das subcategorias (a mesma conta da pagina da categoria).
+export function categoriasComProduto(
+    rows: CategoryRow[],
+    produtos: { category_id?: string | null }[],
+): Set<string> {
+    const usadas = new Set(produtos.map((p) => p.category_id).filter(Boolean));
+    return new Set(
+        rows
+            .filter((r) =>
+                collectDescendantGrandchildrenIds(rows, r.id).some((id) => usadas.has(id)),
+            )
+            .map((r) => r.id),
+    );
+}
+
 export function findAncestor(
     rows: CategoryRow[],
     categoryId: string,
