@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ProductCard } from "../product/ProductCard";
 import type { StoreProduct } from "../../types/product/products";
 
-// Fileira da VITRINE em carrossel: arrasta com o dedo no celular, setas no
+// Fileira da VITRINE em carrossel: arrasta com o dedo no celular, setas no celular e no
 // computador, e NUNCA gira sozinho (produto que se mexe atrapalha quem está
 // escolhendo). É irmão do ProductCarousel da página do produto, mas separado
 // de propósito: lá o título fica à esquerda com as setas do lado e o bloco
@@ -60,9 +60,11 @@ export function ProductRowCarousel({ products }: { products: StoreProduct[] }) {
     const temSetas = canLeft || canRight;
 
     const seta =
-        "absolute top-1/3 z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center " +
+        // 03/12 Chris: no celular também tem seta (antes só arrastando com o dedo, e a fileira
+        // parecia parada nos mesmos modelos). Menor no celular para não cobrir a foto.
+        "absolute top-1/3 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center md:h-11 md:w-11 " +
         "rounded-full border border-gray-200 bg-white/95 text-gray-700 shadow-md transition-colors " +
-        "hover:border-[#000000] hover:text-[#000000] disabled:cursor-not-allowed disabled:opacity-0 md:flex";
+        "hover:border-[#000000] hover:text-[#000000] disabled:cursor-not-allowed disabled:opacity-0";
 
     return (
         <div className="relative">
@@ -75,7 +77,7 @@ export function ProductRowCarousel({ products }: { products: StoreProduct[] }) {
                         disabled={!canLeft}
                         className={`${seta} left-0`}
                     >
-                        <ChevronLeft size={22} />
+                        <ChevronLeft className="h-5 w-5 md:h-[22px] md:w-[22px]" />
                     </button>
                     <button
                         type="button"
@@ -84,7 +86,7 @@ export function ProductRowCarousel({ products }: { products: StoreProduct[] }) {
                         disabled={!canRight}
                         className={`${seta} right-0`}
                     >
-                        <ChevronRight size={22} />
+                        <ChevronRight className="h-5 w-5 md:h-[22px] md:w-[22px]" />
                     </button>
                 </>
             )}
@@ -99,8 +101,7 @@ export function ProductRowCarousel({ products }: { products: StoreProduct[] }) {
                         // Desktop e tablet: 5 e 3 por tela, igual à grade que existia
                         // (o basis desconta o gap pra não estourar a linha).
                         // Celular: 43% = 2 cards INTEIROS + uma fatia do terceiro. A fatia
-                        // é o que avisa que a fileira anda — sem ela, com as setas
-                        // escondidas no celular, parece que só existem 2 produtos.
+                        // reforça (junto com as setas) que a fileira anda.
                         className="shrink-0 basis-[43%] snap-start md:basis-[calc(33.333%-1rem)] lg:basis-[calc(20%-1.2rem)]"
                     >
                         <ProductCard product={product} />
